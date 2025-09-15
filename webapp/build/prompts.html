@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="apple-touch-icon" sizes="76x76" href="../assets/img/apple-icon.png" />
+    <link rel="icon" type="image/png" href="../assets/img/favicon.png" />
+    <title>Prompts - Agent Factory Platform</title>
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link href="../assets/css/nucleo-icons.css" rel="stylesheet" />
+    <link href="../assets/css/nucleo-svg.css" rel="stylesheet" />
+    <script src="https://unpkg.com/@popperjs/core@2"></script>
+    <link href="../assets/css/argon-dashboard-tailwind.css?v=1.0.1" rel="stylesheet" />
+    
+    <!-- Custom CSS for improved search bar and layout -->
+    <style>
+      /* Enhanced search bar and responsive layout - following agents.html pattern */
+      @media (max-width: 1200px) {
+        .search-input {
+          width: 300px !important;
+          min-width: 280px !important;
+        }
+      }
+      
+      @media (max-width: 992px) {
+        .header-actions {
+          flex-direction: column;
+          align-items: stretch;
+          gap: 1rem !important;
+        }
+        
+        .header-actions > div:last-child {
+          justify-content: stretch;
+        }
+        
+        .search-bar-container {
+          flex: 1;
+        }
+        
+        .search-input {
+          width: 100% !important;
+          min-width: unset !important;
+        }
+      }
+      
+      @media (max-width: 640px) {
+        .header-actions > div:last-child {
+          flex-direction: column;
+          gap: 1rem;
+        }
+        
+        .search-bar-container {
+          margin-right: 0;
+        }
+      }
+      
+      /* Enhanced search bar styles */
+      .search-input:focus {
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+      }
+      
+      .search-input::placeholder {
+        font-size: 0.875rem;
+      }
+      
+      /* Ensure perfect alignment between search and button */
+      .search-bar-container {
+        height: 48px; /* Match button height exactly */
+        align-items: center;
+      }
+      
+      .search-bar-container input {
+        height: 48px !important; /* Force same height as button */
+        line-height: 1.5 !important;
+        padding-top: 12px !important;
+        padding-bottom: 12px !important;
+      }
+      
+      .search-bar-container span {
+        height: 48px;
+        align-items: center;
+      }
+      
+      /* Additional button styling to match input */
+      .header-actions button {
+        height: 48px !important;
+        padding-top: 12px !important;
+        padding-bottom: 12px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+      }
+      
+      /* Force exact alignment for header actions container */
+      .header-actions > div:last-child {
+        display: flex !important;
+        align-items: center !important;
+      }
+      
+      .header-actions .search-bar-container,
+      .header-actions button {
+        flex-shrink: 0;
+        vertical-align: top;
+      }
+      
+      /* Improved modal width and positioning */
+      .modal-content {
+        width: 700px !important;
+        max-width: calc(100vw - 2rem) !important;
+        margin: 1rem !important;
+        box-sizing: border-box;
+      }
+      
+      @media (max-width: 768px) {
+        .modal-content {
+          width: calc(100vw - 2rem) !important;
+          margin: 1rem !important;
+        }
+      }
+      
+      @media (max-width: 640px) {
+        .modal-content {
+          width: calc(100vw - 1rem) !important;
+          margin: 0.5rem !important;
+        }
+      }
+
+      /* Prompt-specific styles */
+      .prompt-editor {
+        font-family: 'Courier New', monospace;
+        resize: vertical;
+        min-height: 200px;
+      }
+      
+      .version-badge {
+        display: inline-block;
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: bold;
+        color: white;
+      }
+      
+      .version-latest { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+      .version-draft { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
+      .version-archived { background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%); }
+      
+      .prompt-diff {
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 12px;
+        font-family: 'Courier New', monospace;
+        font-size: 0.875rem;
+      }
+      
+      .diff-added { background-color: #dcfce7; color: #166534; }
+      .diff-removed { background-color: #fecaca; color: #991b1b; }
+      .diff-unchanged { background-color: #f9fafb; color: #374151; }
+      
+      .prompt-preview {
+        background: #f3f4f6;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        padding: 16px;
+        margin: 12px 0;
+        white-space: pre-wrap;
+        font-family: 'Courier New', monospace;
+      }
+      
+      .variable-tag {
+        background: #dbeafe;
+        color: #1e40af;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        font-weight: bold;
+      }
+
+      /* Table row hover effects */
+      #prompts-table-body tr:hover {
+        background-color: #f8fafc;
+      }
+
+      /* Fix for edit modal buttons - ensure proper colors */
+      #editPromptModal .bg-green-500 {
+        background-color: #10b981 !important;
+        color: white !important;
+      }
+      
+      #editPromptModal .bg-green-500:hover {
+        background-color: #059669 !important;
+      }
+      
+      #editPromptModal .bg-blue-500 {
+        background-color: #3b82f6 !important;
+        color: white !important;
+      }
+      
+      #editPromptModal .bg-blue-500:hover {
+        background-color: #2563eb !important;
+      }
+
+      /* Force button colors to override template CSS */
+      .prompt-btn-new {
+        background-color: #3b82f6 !important;
+        color: white !important;
+      }
+      
+      .prompt-btn-new:hover {
+        background-color: #2563eb !important;
+        color: white !important;
+      }
+      
+      .prompt-btn-execute {
+        background-color: #10b981 !important;
+        color: white !important;
+      }
+      
+      .prompt-btn-execute:hover {
+        background-color: #059669 !important;
+        color: white !important;
+      }
+      
+      .prompt-btn-edit {
+        background-color: #3b82f6 !important;
+        color: white !important;
+      }
+      
+      .prompt-btn-edit:hover {
+        background-color: #2563eb !important;
+        color: white !important;
+      }
+
+      .prompt-btn-test {
+        background-color: #10b981 !important;
+        color: white !important;
+      }
+      
+      .prompt-btn-test:hover {
+        background-color: #059669 !important;
+        color: white !important;
+      }
+
+      /* ===== BUTTON SPACING STANDARDS ===== */
+      /* Standardized button containers */
+      .btn-group-inline {
+        display: flex;
+        gap: 0.5rem; /* 8px - for inline small buttons */
+        align-items: center;
+        justify-content: center; /* Center the buttons in the container */
+      }
+      
+      .btn-group-card {
+        display: flex;
+        gap: 0.5rem; /* 8px - for card action buttons */
+        margin-top: 1rem;
+      }
+      
+      .btn-group-modal {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.75rem; /* 12px - for modal buttons */
+        padding-top: 1rem;
+        border-top: 1px solid #e5e7eb;
+      }
+      
+      .btn-group-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem; /* 16px - for header buttons with search */
+        flex-wrap: wrap;
+      }
+
+      /* Standardized icon spacing - all icons get consistent mr-2 */
+      .btn-icon {
+        margin-right: 0.5rem !important; /* 8px - standardized icon spacing */
+      }
+
+      /* Button sizing consistency */
+      .btn-small {
+        padding: 0.5rem 0.75rem; /* 8px 12px */
+        font-size: 0.75rem; /* 12px */
+      }
+      
+      .btn-medium {
+        padding: 0.75rem 1rem; /* 12px 16px */
+        font-size: 0.875rem; /* 14px */
+      }
+      
+      .btn-large {
+        padding: 0.75rem 1.5rem; /* 12px 24px */
+        font-size: 0.875rem; /* 14px */
+      }
+      
+    </style>
+  </head>
+
+  <body class="m-0 font-sans text-base antialiased font-normal dark:bg-slate-900 leading-default bg-gray-50 text-slate-500">
+    <div class="absolute w-full bg-blue-500 dark:hidden min-h-75"></div>
+    
+    <!-- Sidebar -->
+    <aside class="fixed inset-y-0 flex-wrap items-center justify-between block w-full p-0 my-4 overflow-y-auto antialiased transition-transform duration-200 -translate-x-full bg-white border-0 shadow-xl dark:shadow-none dark:bg-slate-850 max-w-64 ease-nav-brand z-990 xl:ml-6 rounded-2xl xl:left-0 xl:translate-x-0" aria-expanded="false">
+      <div class="h-19">
+        <i class="absolute top-0 right-0 p-4 opacity-50 cursor-pointer fas fa-times dark:text-white text-slate-400 xl:hidden" sidenav-close></i>
+        <a class="block px-8 py-6 m-0 text-sm whitespace-nowrap dark:text-white text-slate-700" href="./index.html">
+          <i class="fas fa-industry text-2xl text-blue-500 mr-2"></i>
+          <span class="ml-1 font-semibold transition-all duration-200 ease-nav-brand">Agent Factory</span>
+        </a>
+      </div>
+
+      <hr class="h-px mt-0 bg-transparent bg-gradient-to-r from-transparent via-black/40 to-transparent dark:bg-gradient-to-r dark:from-transparent dark:via-white dark:to-transparent" />
+
+      <div class="items-center block w-auto max-h-screen overflow-auto h-sidenav grow basis-full">
+        <ul class="flex flex-col pl-0 mb-0">
+          <li class="mt-0.5 w-full">
+            <a class="py-2.7 text-sm ease-nav-brand my-0 mx-2 flex items-center whitespace-nowrap px-4 transition-colors" href="./index.html">
+              <div class="mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-center stroke-0 text-center xl:p-2.5">
+                <i class="relative top-0 text-sm leading-normal text-blue-500 fas fa-gauge-high"></i>
+              </div>
+              <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Dashboard</span>
+            </a>
+          </li>
+
+          <li class="mt-0.5 w-full">
+            <a class="py-2.7 text-sm ease-nav-brand my-0 mx-2 flex items-center whitespace-nowrap px-4 transition-colors" href="./knowledge-stores.html">
+              <div class="mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-center stroke-0 text-center xl:p-2.5">
+                <i class="relative top-0 text-sm leading-normal text-red-600 fas fa-brain"></i>
+              </div>
+              <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Knowledge Stores</span>
+            </a>
+          </li>
+
+          <li class="mt-0.5 w-full">
+            <a class="py-2.7 bg-blue-500/13 dark:text-white dark:opacity-80 text-sm ease-nav-brand my-0 mx-2 flex items-center whitespace-nowrap rounded-lg px-4 font-semibold text-slate-700 transition-colors" href="./prompts.html">
+              <div class="mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-center stroke-0 text-center xl:p-2.5">
+                <i class="relative top-0 text-sm leading-normal text-lime-500 fas fa-file-lines"></i>
+              </div>
+              <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Prompts</span>
+            </a>
+          </li>
+
+          <li class="mt-0.5 w-full">
+            <a class="py-2.7 text-sm ease-nav-brand my-0 mx-2 flex items-center whitespace-nowrap px-4 transition-colors" href="./agents.html">
+              <div class="mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-center fill-current stroke-0 text-center xl:p-2.5">
+                <i class="relative top-0 text-sm leading-normal text-orange-500 fas fa-robot"></i>
+              </div>
+              <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Agentes IA</span>
+            </a>
+          </li>
+
+          <li class="mt-0.5 w-full">
+            <a class="py-2.7 text-sm ease-nav-brand my-0 mx-2 flex items-center whitespace-nowrap px-4 transition-colors" href="./workflows.html">
+              <div class="mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-center stroke-0 text-center xl:p-2.5">
+                <i class="relative top-0 text-sm leading-normal text-emerald-500 fas fa-sitemap"></i>
+              </div>
+              <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Workflows</span>
+            </a>
+          </li>
+
+          <li class="mt-0.5 w-full">
+            <a class="py-2.7 text-sm ease-nav-brand my-0 mx-2 flex items-center whitespace-nowrap px-4 transition-colors" href="./executions.html">
+              <div class="mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-center stroke-0 text-center xl:p-2.5">
+                <i class="relative top-0 text-sm leading-normal text-cyan-500 fas fa-play-circle"></i>
+              </div>
+              <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Execuções</span>
+            </a>
+          </li>
+
+        </ul>
+      </div>
+    </aside>
+    
+    <!-- Main content -->
+    <main class="relative h-full max-h-screen transition-all duration-200 ease-in-out xl:ml-68 rounded-xl">
+      <!-- Navbar -->
+      <nav class="relative flex flex-wrap items-center justify-between px-0 py-2 mx-6 transition-all shadow-none duration-250 ease-soft-in rounded-2xl lg:flex-nowrap lg:justify-start" navbar-main navbar-scroll="true">
+        <div class="flex items-center justify-between w-full px-4 py-1 mx-auto flex-wrap-inherit">
+          <nav>
+            <ol class="flex flex-wrap pt-1 mr-12 bg-transparent rounded-lg sm:mr-16">
+              <li class="leading-normal text-sm">
+                <a class="text-white opacity-50" href="javascript:;">Pages</a>
+              </li>
+              <li class="text-sm pl-2 capitalize leading-normal text-white before:float-left before:pr-2 before:text-white before:content-['/']" aria-current="page">Prompts</li>
+            </ol>
+            <h6 class="mb-0 font-bold text-white capitalize">Gestão de Prompts & Versionamento</h6>
+          </nav>
+
+          <div class="flex items-center mt-2 grow sm:mt-0 sm:mr-6 md:mr-0 lg:flex lg:basis-auto">
+            <!-- Search moved to page content header -->
+          </div>
+        </div>
+      </nav>
+
+      <!-- Page content -->
+      <div class="w-full px-6 py-6 mx-auto">
+        <!-- Prompts management -->
+        <div class="flex flex-wrap -mx-3">
+          <div class="w-full max-w-full px-3">
+            <div class="relative flex flex-col min-w-0 mb-6 break-words bg-white border-0 border-transparent border-solid shadow-soft-xl rounded-2xl bg-clip-border">
+              <div class="p-6 pb-0 mb-0 bg-white border-b-0 border-b-solid rounded-t-2xl border-b-transparent">
+                <div class="flex items-center justify-between flex-wrap gap-4 header-actions">
+                  <div class="flex items-center">
+                    <h6 class="text-lg font-semibold text-slate-700">Prompts</h6>
+                  </div>
+                  
+                  <div class="btn-group-header">
+                    <!-- Search Bar -->
+                    <div class="relative flex items-center min-w-0 search-bar-container">
+                      <span class="absolute left-0 z-10 flex items-center justify-center w-10 h-full text-slate-400 bg-transparent pointer-events-none">
+                        <i class="fas fa-search text-sm"></i>
+                      </span>
+                      <input 
+                        type="text" 
+                        id="promptsSearch"
+                        class="search-input pl-12 pr-4 w-96 min-w-80 max-w-full text-sm border border-gray-300 rounded-lg bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 placeholder:text-gray-400 hover:border-gray-400" 
+                        placeholder="Buscar prompts..." 
+                      />
+                    </div>
+                    
+                    <button class="prompt-btn-new btn-large font-bold text-center text-white uppercase transition-all border-0 rounded-lg cursor-pointer hover:scale-102 hover:shadow-lg active:opacity-85 shadow-md whitespace-nowrap" onclick="openCreatePromptModal()">
+                      <i class="fas fa-plus btn-icon"></i>Novo Prompt
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div class="flex-auto px-0 pt-0 pb-2">
+                <div class="p-0 overflow-x-auto">
+                  <table class="items-center w-full mb-0 align-top border-gray-200 text-slate-500">
+                    <thead class="align-bottom">
+                      <tr>
+                        <th class="px-6 py-3 font-bold text-left uppercase align-middle bg-transparent border-b border-gray-200 shadow-none text-xxs border-b-solid tracking-none whitespace-nowrap text-slate-400 opacity-70">Prompt</th>
+                        <th class="px-6 py-3 pl-2 font-bold text-center uppercase align-middle bg-transparent border-b border-gray-200 shadow-none text-xxs border-b-solid tracking-none whitespace-nowrap text-slate-400 opacity-70">Versão Atual</th>
+                        <th class="px-6 py-3 font-bold text-center uppercase align-middle bg-transparent border-b border-gray-200 shadow-none text-xxs border-b-solid tracking-none whitespace-nowrap text-slate-400 opacity-70">Última Modificação</th>
+                        <th class="px-6 py-3 font-bold text-center uppercase align-middle bg-transparent border-b border-gray-200 shadow-none text-xxs border-b-solid tracking-none whitespace-nowrap text-slate-400 opacity-70">Variáveis</th>
+                        <th class="px-6 py-3 font-bold text-center uppercase align-middle bg-transparent border-b border-gray-200 shadow-none text-xxs border-b-solid tracking-none whitespace-nowrap text-slate-400 opacity-70 w-48">Ações</th>
+                      </tr>
+                    </thead>
+                    <tbody id="prompts-table-body">
+                      <!-- Prompts will be loaded here -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Create Prompt Modal -->
+    <div id="createPromptModal" class="fixed inset-0 hidden flex items-center justify-center p-4 sm:p-6" style="z-index: 9999; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.3); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);">
+      <div class="modal-content bg-white p-6 sm:p-8 rounded-xl shadow-2xl max-h-[90vh] overflow-y-auto" style="position: relative; margin: 1rem; transform: translateY(0); max-width: calc(100vw - 2rem);">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-lg font-bold">Criar Novo Prompt</h3>
+          <button onclick="closeCreatePromptModal()" class="text-gray-500 hover:text-gray-700">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        
+        <form id="createPromptForm">
+          <div class="mb-6">
+            <label class="block text-sm font-semibold mb-3 text-gray-700">Nome do Prompt</label>
+            <input type="text" id="newPromptName" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200" required>
+          </div>
+          
+          <div class="mb-6">
+            <label class="block text-sm font-semibold mb-3 text-gray-700">Conteúdo do Prompt</label>
+            <textarea id="newPromptContent" class="prompt-editor w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 resize-vertical" rows="8" placeholder="Digite seu prompt aqui..." required></textarea>
+            <p class="text-xs text-gray-500 mt-1">Use {variable} para criar variáveis dinâmicas no prompt</p>
+          </div>
+          
+          <div class="btn-group-modal">
+            <button type="button" onclick="closeCreatePromptModal()" class="btn-large text-gray-600 bg-gray-200 rounded-lg hover:bg-gray-300 transition-colors duration-200 font-medium">Cancelar</button>
+            <button type="submit" class="btn-large text-white bg-blue-500 rounded-lg hover:bg-blue-600 transition-colors duration-200 font-medium shadow-md" style="background-color: #3b82f6 !important; color: white !important;">
+              <i class="fas fa-plus btn-icon"></i>Criar Prompt
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Test Prompt Modal -->
+    <div id="testPromptModal" class="fixed inset-0 hidden flex items-center justify-center p-4 sm:p-6" style="z-index: 9999; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.3); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);">
+      <div class="modal-content bg-white p-6 sm:p-8 rounded-xl shadow-2xl max-h-[90vh] overflow-y-auto" style="position: relative; margin: 1rem; transform: translateY(0); max-width: calc(100vw - 2rem);">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-lg font-bold">Testar Prompt</h3>
+          <button onclick="closeTestPromptModal()" class="text-gray-500 hover:text-gray-700">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        
+        <div id="testPromptContent" class="space-y-6">
+          <!-- Test content will be loaded here -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit Prompt Modal -->
+    <div id="editPromptModal" class="fixed inset-0 hidden flex items-center justify-center p-4 sm:p-6" style="z-index: 9999; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.3); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);">
+      <div class="modal-content bg-white p-6 sm:p-8 rounded-xl shadow-2xl max-h-[90vh] overflow-y-auto" style="position: relative; margin: 1rem; transform: translateY(0); max-width: calc(100vw - 2rem); width: 900px;">
+        <div class="flex justify-between items-center mb-6">
+          <h3 id="editModalTitle" class="text-xl font-bold text-gray-800">Editar Prompt</h3>
+          <button onclick="closeEditPromptModal()" class="text-gray-500 hover:text-gray-700 text-xl">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <!-- Left Column - Editor -->
+          <div class="space-y-6">
+            <div>
+              <label class="block text-sm font-semibold mb-3 text-gray-700">Nome do Prompt</label>
+              <input type="text" id="editPromptName" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200">
+            </div>
+            
+            <div>
+              <label class="block text-sm font-semibold mb-3 text-gray-700">
+                Conteúdo do Prompt
+                <span class="ml-2 text-xs text-gray-500 font-normal">Use {variable} para variáveis dinâmicas</span>
+              </label>
+              <textarea id="editPromptContent" class="prompt-editor w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 resize-vertical" rows="12" placeholder="Digite seu prompt aqui..."></textarea>
+            </div>
+            
+            <div>
+              <label class="block text-sm font-semibold mb-3 text-gray-700">Variáveis Detectadas</label>
+              <div id="editPromptVariables" class="flex flex-wrap gap-2 min-h-[2rem] p-3 bg-gray-50 rounded-lg border">
+                <!-- Variables will be displayed here -->
+              </div>
+            </div>
+            
+            <div class="btn-group-modal">
+              <button onclick="closeEditPromptModal()" class="btn-large text-gray-600 bg-gray-200 rounded-lg hover:bg-gray-300 transition-colors duration-200 font-medium">Cancelar</button>
+              <button onclick="testPromptFromEdit()" class="btn-large text-white bg-green-500 rounded-lg hover:bg-green-600 transition-colors duration-200 font-medium shadow-md">
+                <i class="fas fa-play btn-icon"></i>Testar
+              </button>
+              <button onclick="savePromptFromEdit()" class="btn-large text-white bg-blue-500 rounded-lg hover:bg-blue-600 transition-colors duration-200 font-medium shadow-md">
+                <i class="fas fa-save btn-icon"></i>Salvar Versão
+              </button>
+            </div>
+          </div>
+          
+          <!-- Right Column - Preview & Versions -->
+          <div class="space-y-6">
+            <div>
+              <label class="block text-sm font-semibold mb-3 text-gray-700">Preview</label>
+              <div id="editPromptPreview" class="prompt-preview min-h-[8rem]">
+                Nenhum conteúdo para visualizar
+              </div>
+            </div>
+            
+            <div>
+              <label class="block text-sm font-semibold mb-3 text-gray-700">Histórico de Versões</label>
+              <div id="editVersionHistory" class="space-y-2 max-h-80 overflow-y-auto bg-gray-50 rounded-lg p-4">
+                <!-- Version history will be loaded here -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../assets/js/perfect-scrollbar.js"></script>
+    <script src="../assets/js/dropdown.js"></script>
+    <script src="../assets/js/sidenav-burger.js"></script>
+    <script src="../assets/js/navbar-sticky.js"></script>
+    <script src="../assets/js/argon-dashboard-tailwind.min.js"></script>
+    
+    <script>
+      // API Base URL
+      const API_BASE_URL = '/api/v1';
+      
+      let prompts = [];
+      let currentPrompt = null;
+      let promptVersions = {};
+      
+      // Load data on page load
+      document.addEventListener('DOMContentLoaded', function() {
+        loadPrompts();
+        setupPromptEditor();
+        setupSearchFunctionality();
+        setupModalFunctionality();
+      });
+
+      // Setup prompt editor
+      function setupPromptEditor() {
+        const contentEditor = document.getElementById('promptContent');
+        
+        contentEditor.addEventListener('input', function() {
+          updatePromptPreview();
+          detectVariables();
+        });
+      }
+
+      // Setup search functionality
+      function setupSearchFunctionality() {
+        const searchInput = document.getElementById('promptsSearch');
+        if (searchInput) {
+          searchInput.addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase().trim();
+            const rows = document.querySelectorAll('#prompts-table-body tr');
+            
+            rows.forEach(row => {
+              const promptName = row.querySelector('h6')?.textContent.toLowerCase() || '';
+              const promptDescription = row.querySelector('p')?.textContent.toLowerCase() || '';
+              
+              const matches = promptName.includes(searchTerm) || 
+                             promptDescription.includes(searchTerm);
+              
+              row.style.display = matches ? '' : 'none';
+            });
+            
+            // Filtering completed - no need to update count since it's not displayed
+          });
+        }
+      }
+
+      // Setup modal functionality
+      function setupModalFunctionality() {
+        // Add event listeners for modal overlay clicks and escape key
+        document.addEventListener('keydown', function(e) {
+          if (e.key === 'Escape') {
+            const createModal = document.getElementById('createPromptModal');
+            const testModal = document.getElementById('testPromptModal');
+            const editModal = document.getElementById('editPromptModal');
+            
+            if (createModal && !createModal.classList.contains('hidden')) {
+              closeCreatePromptModal();
+            }
+            if (testModal && !testModal.classList.contains('hidden')) {
+              closeTestPromptModal();
+            }
+            if (editModal && !editModal.classList.contains('hidden')) {
+              closeEditPromptModal();
+            }
+          }
+        });
+        
+        // Close modal when clicking on overlay
+        document.getElementById('createPromptModal')?.addEventListener('click', function(e) {
+          if (e.target === this) {
+            closeCreatePromptModal();
+          }
+        });
+        
+        document.getElementById('testPromptModal')?.addEventListener('click', function(e) {
+          if (e.target === this) {
+            closeTestPromptModal();
+          }
+        });
+        
+        document.getElementById('editPromptModal')?.addEventListener('click', function(e) {
+          if (e.target === this) {
+            closeEditPromptModal();
+          }
+        });
+      }
+
+      // Load prompts
+      async function loadPrompts() {
+        try {
+          const response = await fetch(`${API_BASE_URL}/prompts/`);
+          prompts = await response.json();
+          
+          // Group prompts by name for versioning
+          promptVersions = {};
+          prompts.forEach(prompt => {
+            if (!promptVersions[prompt.name]) {
+              promptVersions[prompt.name] = [];
+            }
+            promptVersions[prompt.name].push(prompt);
+          });
+          
+          // Sort versions
+          Object.keys(promptVersions).forEach(name => {
+            promptVersions[name].sort((a, b) => b.version - a.version);
+          });
+          
+          renderPrompts();
+        } catch (error) {
+          console.error('Erro ao carregar prompts:', error);
+        }
+      }
+
+      // Render prompts list
+      function renderPrompts() {
+        const tbody = document.getElementById('prompts-table-body');
+        const promptNames = Object.keys(promptVersions);
+        
+        if (!tbody) {
+          console.error('Table body element not found');
+          return;
+        }
+        
+        tbody.innerHTML = '';
+        
+        if (promptNames.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="5" class="p-4 text-center text-gray-500">
+                <i class="fas fa-file-lines text-2xl mb-2 opacity-50"></i>
+                <p>Nenhum prompt encontrado. <a href="#" onclick="openCreatePromptModal()" class="text-blue-500 underline">Criar o primeiro prompt</a></p>
+              </td>
+            </tr>
+          `;
+          return;
+        }
+        
+        promptNames.forEach(promptName => {
+          const versions = promptVersions[promptName];
+          const latestVersion = versions[0];
+          const variablesCount = (latestVersion.content.match(/\{([^}]+)\}/g) || []).length;
+          
+          const row = document.createElement('tr');
+          row.innerHTML = `
+            <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap shadow-transparent">
+              <div class="flex px-2 py-1">
+                <div>
+                  <img src="../assets/img/small-logos/logo-webdev.svg" class="inline-flex items-center justify-center mr-4 text-white transition-all duration-200 ease-soft-in-out text-sm h-9 w-9 rounded-xl" alt="prompt" onerror="this.style.display='none'" />
+                </div>
+                <div class="flex flex-col justify-center">
+                  <h6 class="mb-0 leading-normal text-sm font-semibold">${promptName}</h6>
+                  <p class="mb-0 leading-tight text-xs text-slate-400">${latestVersion.content.substring(0, 60)}${latestVersion.content.length > 60 ? '...' : ''}</p>
+                </div>
+              </div>
+            </td>
+            <td class="p-2 text-center align-middle bg-transparent border-b whitespace-nowrap shadow-transparent">
+              <span class="version-badge version-latest px-2.5 text-xs rounded-1.8 py-1.4 inline-block whitespace-nowrap text-center align-baseline font-bold uppercase leading-none">v${latestVersion.version}</span>
+            </td>
+            <td class="p-2 text-center align-middle bg-transparent border-b whitespace-nowrap shadow-transparent">
+              <span class="text-xs font-semibold leading-tight text-slate-400">${new Date(latestVersion.created_at).toLocaleDateString('pt-BR')}</span>
+            </td>
+            <td class="p-2 text-center align-middle bg-transparent border-b whitespace-nowrap shadow-transparent">
+              <span class="text-xs font-semibold leading-tight text-slate-400">${variablesCount}</span>
+            </td>
+            <td class="p-2 text-center align-middle bg-transparent border-b whitespace-nowrap shadow-transparent">
+              <div class="btn-group-inline">
+                <button onclick="testPromptDirect('${promptName}', \`${latestVersion.content.replace(/'/g, "\\'").replace(/`/g, "\\`")}\`)" class="prompt-btn-test btn-small font-bold text-center text-white uppercase transition-all border-0 rounded-lg cursor-pointer leading-pro ease-soft-in hover:scale-102 active:opacity-85" title="Testar este prompt">
+                  <i class="fas fa-play btn-icon"></i>Testar
+                </button>
+                <button onclick="openEditPromptModal('${promptName}')" class="prompt-btn-edit btn-small font-bold text-center text-white uppercase transition-all border-0 rounded-lg cursor-pointer leading-pro ease-soft-in hover:scale-102 active:opacity-85" title="Editar este prompt">
+                  <i class="fas fa-edit btn-icon"></i>Editar
+                </button>
+              </div>
+            </td>
+          `;
+          tbody.appendChild(row);
+        });
+      }
+
+      // Open edit prompt modal
+      function openEditPromptModal(promptName) {
+        currentPrompt = promptName;
+        const versions = promptVersions[promptName];
+        const latestVersion = versions[0];
+        
+        const modal = document.getElementById('editPromptModal');
+        
+        // Update modal title
+        document.getElementById('editModalTitle').textContent = `Editando: ${promptName} (v${latestVersion.version})`;
+        
+        // Fill editor
+        document.getElementById('editPromptName').value = promptName;
+        document.getElementById('editPromptContent').value = latestVersion.content;
+        
+        // Setup editor functionality
+        setupEditPromptEditor();
+        
+        updateEditPromptPreview();
+        detectEditVariables();
+        loadEditVersionHistory(promptName);
+        
+        // Show modal
+        modal.style.zIndex = '9999';
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+        
+        // Focus on content editor
+        setTimeout(() => {
+          document.getElementById('editPromptContent').focus();
+        }, 100);
+      }
+
+      function closeEditPromptModal() {
+        const modal = document.getElementById('editPromptModal');
+        if (modal) {
+          modal.classList.add('hidden');
+        }
+        
+        // Restore body scroll
+        document.body.style.overflow = '';
+        currentPrompt = null;
+      }
+
+      // Setup edit prompt editor functionality
+      function setupEditPromptEditor() {
+        const contentEditor = document.getElementById('editPromptContent');
+        
+        // Remove existing listeners to avoid duplicates
+        contentEditor.removeEventListener('input', handleEditPromptInput);
+        
+        // Add new listener
+        contentEditor.addEventListener('input', handleEditPromptInput);
+      }
+
+      function handleEditPromptInput() {
+        updateEditPromptPreview();
+        detectEditVariables();
+      }
+
+      // Update edit prompt preview
+      function updateEditPromptPreview() {
+        const content = document.getElementById('editPromptContent').value;
+        const preview = document.getElementById('editPromptPreview');
+        
+        if (content.trim()) {
+          // Replace variables with sample values for preview
+          let previewContent = content;
+          const variables = content.match(/\{([^}]+)\}/g) || [];
+          
+          variables.forEach(variable => {
+            const varName = variable.slice(1, -1);
+            previewContent = previewContent.replace(variable, `[SAMPLE_${varName.toUpperCase()}]`);
+          });
+          
+          preview.textContent = previewContent;
+        } else {
+          preview.textContent = 'Nenhum conteúdo para visualizar';
+        }
+      }
+
+      // Detect variables in edit prompt
+      function detectEditVariables() {
+        const content = document.getElementById('editPromptContent').value;
+        const variables = [...new Set((content.match(/\{([^}]+)\}/g) || []))];
+        const container = document.getElementById('editPromptVariables');
+        
+        container.innerHTML = '';
+        
+        if (variables.length > 0) {
+          variables.forEach(variable => {
+            const tag = document.createElement('span');
+            tag.className = 'variable-tag';
+            tag.textContent = variable;
+            container.appendChild(tag);
+          });
+        } else {
+          container.innerHTML = '<span class="text-gray-500 text-sm">Nenhuma variável detectada</span>';
+        }
+      }
+
+      // Load version history for edit modal
+      function loadEditVersionHistory(promptName) {
+        const versions = promptVersions[promptName];
+        const container = document.getElementById('editVersionHistory');
+        
+        container.innerHTML = '';
+        
+        if (versions.length === 0) {
+          container.innerHTML = '<div class="text-gray-500 text-sm text-center py-4">Nenhuma versão encontrada</div>';
+          return;
+        }
+        
+        versions.forEach((version, index) => {
+          const isLatest = index === 0;
+          const item = document.createElement('div');
+          item.className = 'flex items-center justify-between p-3 bg-white border border-gray-200 rounded-lg';
+          
+          item.innerHTML = `
+            <div class="flex items-center space-x-4">
+              <span class="version-badge ${isLatest ? 'version-latest' : 'version-archived'}">
+                v${version.version}
+              </span>
+              <div>
+                <div class="text-sm font-semibold">Versão ${version.version}</div>
+                <div class="text-xs text-gray-500 mt-1">
+                  ${new Date(version.created_at).toLocaleString('pt-BR')}
+                </div>
+              </div>
+            </div>
+            
+            <div class="flex space-x-2">
+              <button onclick="viewVersion('${version.id}')" class="text-blue-600 hover:text-blue-800 text-xs font-medium">
+                <i class="fas fa-eye mr-1"></i> Ver
+              </button>
+              ${!isLatest ? `<button onclick="revertToVersionFromEdit('${version.id}')" class="text-green-600 hover:text-green-800 text-xs font-medium">
+                <i class="fas fa-undo mr-1"></i> Reverter
+              </button>` : ''}
+            </div>
+          `;
+          
+          container.appendChild(item);
+        });
+      }
+
+      // Modal functions
+      function openCreatePromptModal() {
+        const modal = document.getElementById('createPromptModal');
+        if (modal) {
+          // Ensure modal has proper z-index
+          modal.style.zIndex = '9999';
+          modal.classList.remove('hidden');
+          
+          // Prevent body scroll when modal is open
+          document.body.style.overflow = 'hidden';
+          
+          // Focus on first input field
+          setTimeout(() => {
+            const firstInput = modal.querySelector('input, textarea, select');
+            if (firstInput) {
+              firstInput.focus();
+            }
+          }, 100);
+        }
+      }
+
+      function closeCreatePromptModal() {
+        const modal = document.getElementById('createPromptModal');
+        const form = document.getElementById('createPromptForm');
+        if (modal) {
+          modal.classList.add('hidden');
+        }
+        if (form) {
+          form.reset();
+        }
+        
+        // Restore body scroll
+        document.body.style.overflow = '';
+      }
+
+      function closeTestPromptModal() {
+        const modal = document.getElementById('testPromptModal');
+        if (modal) {
+          modal.classList.add('hidden');
+          // Reset z-index to default
+          modal.style.zIndex = '9999';
+        }
+        
+        // Only restore body scroll if edit modal is not open
+        const editModal = document.getElementById('editPromptModal');
+        const isEditModalOpen = editModal && !editModal.classList.contains('hidden');
+        
+        if (!isEditModalOpen) {
+          document.body.style.overflow = '';
+        }
+      }
+
+      // Create new prompt
+      document.getElementById('createPromptForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const data = {
+          name: document.getElementById('newPromptName').value,
+          content: document.getElementById('newPromptContent').value,
+          version: 1
+        };
+
+        try {
+          const response = await fetch(`${API_BASE_URL}/prompts/`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+          });
+
+          if (response.ok) {
+            closeCreatePromptModal();
+            loadPrompts();
+            alert('Prompt criado com sucesso!');
+          } else {
+            alert('Erro ao criar prompt');
+          }
+        } catch (error) {
+          console.error('Erro:', error);
+          alert('Erro ao criar prompt');
+        }
+      });
+
+      // Save prompt from edit modal (create new version)
+      async function savePromptFromEdit() {
+        if (!currentPrompt) return;
+        
+        const versions = promptVersions[currentPrompt];
+        const latestVersion = versions[0];
+        const newContent = document.getElementById('editPromptContent').value;
+        const newName = document.getElementById('editPromptName').value.trim();
+        
+        // Check if content or name changed
+        if (newContent === latestVersion.content && newName === currentPrompt) {
+          alert('Nenhuma alteração detectada');
+          return;
+        }
+        
+        const data = {
+          name: newName,
+          content: newContent,
+          version: latestVersion.version + 1
+        };
+
+        try {
+          const response = await fetch(`${API_BASE_URL}/prompts/`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+          });
+
+          if (response.ok) {
+            await loadPrompts();
+            closeEditPromptModal();
+            alert(`Nova versão v${data.version} criada com sucesso!`);
+          } else {
+            alert('Erro ao salvar prompt');
+          }
+        } catch (error) {
+          console.error('Erro:', error);
+          alert('Erro ao salvar prompt');
+        }
+      }
+
+      // Test prompt from edit modal
+      function testPromptFromEdit() {
+        if (!currentPrompt) return;
+        
+        const content = document.getElementById('editPromptContent').value;
+        openTestModal(currentPrompt, content, true); // true indicates opened from edit modal
+      }
+
+      // Test prompt directly from card
+      function testPromptDirect(promptName, content) {
+        openTestModal(promptName, content);
+      }
+
+      // Generic function to open test modal
+      function openTestModal(promptName, content, fromEditModal = false) {
+        // Find the prompt by name to get its ID
+        if (!promptVersions[promptName] || !promptVersions[promptName][0]) {
+          alert('Prompt não encontrado para teste');
+          return;
+        }
+        
+        const latestVersion = promptVersions[promptName][0];
+        const variables = [...new Set((content.match(/\{([^}]+)\}/g) || []))];
+        
+        const modal = document.getElementById('testPromptModal');
+        const testContent = document.getElementById('testPromptContent');
+        
+        let testHTML = `
+          <div class="mb-6">
+            <label class="block text-sm font-semibold mb-3 text-gray-700">Prompt a ser testado (${promptName}):</label>
+            <div class="prompt-preview">${content}</div>
+          </div>
+          
+          <div class="mb-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-semibold mb-2 text-gray-700">Modelo</label>
+                <select id="testModel" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200">
+                  <option value="gpt-3.5-turbo">GPT-3.5 Turbo</option>
+                  <option value="gpt-4">GPT-4</option>
+                  <option value="gpt-4-turbo">GPT-4 Turbo</option>
+                  <option value="gpt-4o">GPT-4o</option>
+                  <option value="gpt-4o-mini">GPT-4o Mini</option>
+                  <option value="gpt-4.1">GPT-4.1</option>
+                  <option value="gpt-4.1-mini">GPT-4.1 Mini</option>
+                  <option value="gpt-4.1-nano">GPT-4.1 Nano</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-semibold mb-2 text-gray-700">Temperatura</label>
+                <input type="number" id="testTemperature" min="0" max="2" step="0.1" value="0.7" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200">
+              </div>
+            </div>
+          </div>
+          
+          <div class="mb-6">
+            <label class="block text-sm font-semibold mb-3 text-gray-700">Mensagem de Teste</label>
+            <textarea id="testMessage" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200 resize-vertical" rows="4" placeholder="Digite sua mensagem para testar o prompt..." required></textarea>
+          </div>
+        `;
+        
+        if (variables.length > 0) {
+          testHTML += `
+            <div class="mb-6">
+              <label class="block text-sm font-semibold mb-3 text-gray-700">Variáveis do Prompt:</label>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="variablesContainer">
+          `;
+          
+          variables.forEach(variable => {
+            const varName = variable.slice(1, -1);
+            testHTML += `
+              <div>
+                <label class="block text-sm font-semibold mb-2 text-gray-700">${variable}</label>
+                <input type="text" name="${varName}" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200" placeholder="Valor para ${varName}">
+              </div>
+            `;
+          });
+          
+          testHTML += `
+              </div>
+            </div>
+          `;
+        }
+        
+        testHTML += `
+          <form id="testForm">
+            <div class="mb-6">
+              <button type="submit" class="prompt-btn-test w-full px-6 py-3 text-white rounded-lg transition-colors duration-200 font-medium shadow-md">
+                <i class="fas fa-play mr-2"></i> Executar Teste
+              </button>
+            </div>
+          </form>
+          
+          <div id="testResult" class="hidden">
+            <div class="border-t border-gray-200 pt-6">
+              <label class="block text-sm font-semibold mb-3 text-gray-700">Resultado do Teste:</label>
+              <div class="p-4 bg-gray-50 rounded-lg border border-gray-200">
+                <div id="testOutput" class="text-sm text-gray-800 whitespace-pre-wrap leading-relaxed mb-3"></div>
+                <div class="flex flex-wrap gap-4 text-xs text-gray-500 pt-3 border-t border-gray-300">
+                  <span id="testModelUsed" class="font-medium"></span>
+                  <span id="testTempUsed" class="font-medium"></span>
+                  <span id="testVariablesUsed" class="font-medium"></span>
+                  <span id="testStatus" class="font-medium"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        
+        testContent.innerHTML = testHTML;
+        
+        // Setup test form
+        const testForm = document.getElementById('testForm');
+        if (testForm) {
+          testForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            await executePromptTest(latestVersion.id, promptName);
+          });
+        }
+        
+        modal.classList.remove('hidden');
+        // Set higher z-index if opened from edit modal to appear on top
+        modal.style.zIndex = fromEditModal ? '10000' : '9999';
+        document.body.style.overflow = 'hidden';
+      }
+
+      // Execute prompt test with API
+      async function executePromptTest(promptId, promptName) {
+        const button = document.querySelector('#testForm button[type="submit"]');
+        const originalText = button.innerHTML;
+        
+        try {
+          // Show loading state
+          button.disabled = true;
+          button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Testando...';
+          
+          // Collect form data
+          const message = document.getElementById('testMessage').value.trim();
+          const model = document.getElementById('testModel').value;
+          const temperature = parseFloat(document.getElementById('testTemperature').value);
+          
+          // Collect variables
+          const variables = {};
+          const variableInputs = document.querySelectorAll('#variablesContainer input');
+          variableInputs.forEach(input => {
+            variables[input.name] = input.value;
+          });
+          
+          if (!message) {
+            alert('Por favor, digite uma mensagem para testar o prompt');
+            return;
+          }
+          
+          console.log('Testing prompt:', promptId, 'with data:', { message, model, temperature, variables });
+          
+          const response = await fetch(`${API_BASE_URL}/prompts/test`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              prompt_id: promptId,
+              message: message,
+              model: model,
+              temperature: temperature,
+              variables: variables
+            })
+          });
+          
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+          }
+          
+          const result = await response.json();
+          console.log('Test result:', result);
+          
+          // Show result
+          document.getElementById('testOutput').textContent = result.response || result.error || 'Sem resposta';
+          document.getElementById('testModelUsed').textContent = `Modelo: ${result.model_used || 'N/A'}`;
+          document.getElementById('testTempUsed').textContent = `Temp: ${result.temperature || 'N/A'}`;
+          document.getElementById('testVariablesUsed').textContent = `Variáveis: ${Object.keys(result.variables_used || {}).length}`;
+          document.getElementById('testStatus').textContent = `Status: ${result.status || 'unknown'}`;
+          
+          // Show the result section
+          document.getElementById('testResult').classList.remove('hidden');
+          
+        } catch (error) {
+          console.error('Erro ao testar prompt:', error);
+          
+          // Show error in result section
+          document.getElementById('testOutput').textContent = 'Erro: ' + error.message;
+          document.getElementById('testModelUsed').textContent = 'Modelo: N/A';
+          document.getElementById('testTempUsed').textContent = 'Temp: N/A';
+          document.getElementById('testVariablesUsed').textContent = 'Variáveis: N/A';
+          document.getElementById('testStatus').textContent = 'Status: Erro';
+          document.getElementById('testResult').classList.remove('hidden');
+          
+        } finally {
+          // Restore button state
+          button.disabled = false;
+          button.innerHTML = originalText;
+        }
+      }
+
+      // View specific version
+      function viewVersion(versionId) {
+        const version = prompts.find(p => p.id === versionId);
+        if (!version) return;
+        
+        alert(`Versão ${version.version}:\n\n${version.content}`);
+      }
+
+      // Revert to specific version from edit modal
+      async function revertToVersionFromEdit(versionId) {
+        if (!confirm('Tem certeza que deseja reverter para esta versão? Isso criará uma nova versão.')) return;
+        
+        const version = prompts.find(p => p.id === versionId);
+        if (!version) return;
+        
+        const versions = promptVersions[currentPrompt];
+        const latestVersion = versions[0];
+        
+        const data = {
+          name: currentPrompt,
+          content: version.content,
+          version: latestVersion.version + 1
+        };
+
+        try {
+          const response = await fetch(`${API_BASE_URL}/prompts/`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+          });
+
+          if (response.ok) {
+            await loadPrompts();
+            
+            // Update the editor with the reverted content
+            document.getElementById('editPromptContent').value = version.content;
+            updateEditPromptPreview();
+            detectEditVariables();
+            loadEditVersionHistory(currentPrompt);
+            
+            // Update modal title
+            document.getElementById('editModalTitle').textContent = `Editando: ${currentPrompt} (v${data.version})`;
+            
+            alert(`Revertido para versão ${version.version}! Nova versão v${data.version} criada.`);
+          } else {
+            alert('Erro ao reverter versão');
+          }
+        } catch (error) {
+          console.error('Erro:', error);
+          alert('Erro ao reverter versão');
+        }
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,869 @@
+<!--
+
+=========================================================
+* Argon Dashboard 2 Tailwind - v1.0.1
+=========================================================
+
+* Product Page: https://www.creative-tim.com/product/argon-dashboard-tailwind
+* Copyright 2022 Creative Tim (https://www.creative-tim.com)
+
+* Coded by www.creative-tim.com
+
+=========================================================
+
+* The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+-->
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="apple-touch-icon" sizes="76x76" href="./assets/img/apple-icon.png" />
+    <link rel="icon" type="image/png" href="./assets/img/favicon.png" />
+    <title>Dashboard - Agent Factory Platform</title>
+    <!--     Fonts and icons     -->
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700" rel="stylesheet" />
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <!-- Nucleo Icons -->
+    <link href="./assets/css/nucleo-icons.css" rel="stylesheet" />
+    <link href="./assets/css/nucleo-svg.css" rel="stylesheet" />
+    <!-- Popper -->
+    <script src="https://unpkg.com/@popperjs/core@2"></script>
+    <!-- Main Styling -->
+    <link href="./assets/css/argon-dashboard-tailwind.css?v=1.0.1" rel="stylesheet" />
+  </head>
+
+  <body class="m-0 font-sans text-base antialiased font-normal dark:bg-slate-900 leading-default bg-gray-50 text-slate-500">
+    <div class="absolute w-full bg-blue-500 dark:hidden min-h-75"></div>
+    <!-- sidenav  -->
+    <aside class="fixed inset-y-0 flex-wrap items-center justify-between block w-full p-0 my-4 overflow-y-auto antialiased transition-transform duration-200 -translate-x-full bg-white border-0 shadow-xl dark:shadow-none dark:bg-slate-850 max-w-64 ease-nav-brand z-990 xl:ml-6 rounded-2xl xl:left-0 xl:translate-x-0" aria-expanded="false">
+      <div class="h-19">
+        <i class="absolute top-0 right-0 p-4 opacity-50 cursor-pointer fas fa-times dark:text-white text-slate-400 xl:hidden" sidenav-close></i>
+        <a class="block px-8 py-6 m-0 text-sm whitespace-nowrap dark:text-white text-slate-700" href="https://demos.creative-tim.com/argon-dashboard-tailwind/pages/dashboard.html" target="_blank">
+          <i class="fas fa-industry text-2xl text-blue-500 mr-2"></i>
+          <span class="ml-1 font-semibold transition-all duration-200 ease-nav-brand">Agent Factory</span>
+        </a>
+      </div>
+
+      <hr class="h-px mt-0 bg-transparent bg-gradient-to-r from-transparent via-black/40 to-transparent dark:bg-gradient-to-r dark:from-transparent dark:via-white dark:to-transparent" />
+
+      <div class="items-center block w-auto max-h-screen overflow-auto h-sidenav grow basis-full">
+        <ul class="flex flex-col pl-0 mb-0">
+          <li class="mt-0.5 w-full">
+            <a class="py-2.7 bg-blue-500/13 dark:text-white dark:opacity-80 text-sm ease-nav-brand my-0 mx-2 flex items-center whitespace-nowrap rounded-lg px-4 font-semibold text-slate-700 transition-colors" href="./index.html">
+              <div class="mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-center stroke-0 text-center xl:p-2.5">
+                <i class="relative top-0 text-sm leading-normal text-blue-500 fas fa-gauge-high"></i>
+              </div>
+              <span class="ml-1 duration-300 opacity-100 pointer-events-none ease">Dashboard</span>
+            </a>
+          </li>
+
+          <li class="mt-0.5 w-full">
+            <a class="dark:text-white dark:opacity-80 py-2.7 text-sm ease-nav-brand my-0 mx-2 flex items-center whitespace-nowrap px-4 transition-colors" href="./knowledge-stores.html">
+              <div class="mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-center stroke-0 text-center xl:p-2.5">
+                <i class="relative top-0 text-sm leading-normal text-red-600 fas fa-brain"></i>
+              </div>
+              <span class="ml-1 duration-300 opacity-100 pointer-events-none ease">Knowledge Stores</span>
+            </a>
+          </li>
+
+          <li class="mt-0.5 w-full">
+            <a class="dark:text-white dark:opacity-80 py-2.7 text-sm ease-nav-brand my-0 mx-2 flex items-center whitespace-nowrap px-4 transition-colors" href="./prompts.html">
+              <div class="mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-center stroke-0 text-center xl:p-2.5">
+                <i class="relative top-0 text-sm leading-normal text-lime-500 fas fa-file-lines"></i>
+              </div>
+              <span class="ml-1 duration-300 opacity-100 pointer-events-none ease">Prompts</span>
+            </a>
+          </li>
+
+          <li class="mt-0.5 w-full">
+            <a class="dark:text-white dark:opacity-80 py-2.7 text-sm ease-nav-brand my-0 mx-2 flex items-center whitespace-nowrap px-4 transition-colors" href="./agents.html">
+              <div class="mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-center stroke-0 text-center xl:p-2.5">
+                <i class="relative top-0 text-sm leading-normal text-orange-500 fas fa-robot"></i>
+              </div>
+              <span class="ml-1 duration-300 opacity-100 pointer-events-none ease">Agentes IA</span>
+            </a>
+          </li>
+
+          <li class="mt-0.5 w-full">
+            <a class="dark:text-white dark:opacity-80 py-2.7 text-sm ease-nav-brand my-0 mx-2 flex items-center whitespace-nowrap px-4 transition-colors" href="./workflows.html">
+              <div class="mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-center stroke-0 text-center xl:p-2.5">
+                <i class="relative top-0 text-sm leading-normal text-emerald-500 fas fa-sitemap"></i>
+              </div>
+              <span class="ml-1 duration-300 opacity-100 pointer-events-none ease">Workflows</span>
+            </a>
+          </li>
+
+          <li class="mt-0.5 w-full">
+            <a class="dark:text-white dark:opacity-80 py-2.7 text-sm ease-nav-brand my-0 mx-2 flex items-center whitespace-nowrap px-4 transition-colors" href="./executions.html">
+              <div class="mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-center stroke-0 text-center xl:p-2.5">
+                <i class="relative top-0 text-sm leading-normal text-cyan-500 fas fa-play-circle"></i>
+              </div>
+              <span class="ml-1 duration-300 opacity-100 pointer-events-none ease">Execuções</span>
+            </a>
+          </li>
+
+
+        </ul>
+      </div>
+
+      <div class="mx-4">
+        <!-- load phantom colors for card after: -->
+        <p class="invisible hidden text-gray-800 text-red-500 text-red-600 text-blue-500 bg-gray-500/30 bg-cyan-500/30 bg-emerald-500/30 bg-orange-500/30 bg-red-500/30 after:bg-gradient-to-tl after:from-zinc-800 after:to-zinc-700 dark:bg-gradient-to-tl dark:from-slate-750 dark:to-gray-850 after:from-blue-700 after:to-cyan-500 after:from-orange-500 after:to-yellow-500 after:from-green-600 after:to-lime-400 after:from-red-600 after:to-orange-600 after:from-slate-600 after:to-slate-300 text-emerald-500 text-cyan-500 text-slate-400"></p>
+      </div>
+    </aside>
+
+    <!-- end sidenav -->
+
+    <main class="relative h-full max-h-screen transition-all duration-200 ease-in-out xl:ml-68 rounded-xl">
+      <!-- Navbar -->
+      <nav class="relative flex flex-wrap items-center justify-between px-0 py-2 mx-6 transition-all ease-in shadow-none duration-250 rounded-2xl lg:flex-nowrap lg:justify-start" navbar-main navbar-scroll="false">
+        <div class="flex items-center justify-between w-full px-4 py-1 mx-auto flex-wrap-inherit">
+          <nav>
+            <!-- breadcrumb -->
+            <ol class="flex flex-wrap pt-1 mr-12 bg-transparent rounded-lg sm:mr-16">
+              <li class="text-sm leading-normal">
+                <a class="text-white opacity-50" href="javascript:;">Plataforma</a>
+              </li>
+              <li class="text-sm pl-2 capitalize leading-normal text-white before:float-left before:pr-2 before:text-white before:content-['/']" aria-current="page">Dashboard</li>
+            </ol>
+            <h6 class="mb-0 font-bold text-white capitalize">Plataforma de Gestão de Agentes IA</h6>
+          </nav>
+
+          <div class="flex items-center mt-2 grow sm:mt-0 sm:mr-6 md:mr-0 lg:flex lg:basis-auto">
+            <ul class="flex flex-row justify-end pl-0 mb-0 list-none md-max:w-full ml-auto">
+              <li class="flex items-center pl-4 xl:hidden">
+                <a href="javascript:;" class="block p-0 text-sm text-white transition-all ease-nav-brand" sidenav-trigger>
+                  <div class="w-4.5 overflow-hidden">
+                    <i class="ease mb-0.75 relative block h-0.5 rounded-sm bg-white transition-all"></i>
+                    <i class="ease mb-0.75 relative block h-0.5 rounded-sm bg-white transition-all"></i>
+                    <i class="ease relative block h-0.5 rounded-sm bg-white transition-all"></i>
+                  </div>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </nav>
+
+      <!-- end Navbar -->
+
+      <!-- cards -->
+      <div class="w-full px-6 py-6 mx-auto">
+        <!-- Métricas da Plataforma -->
+        <div class="flex flex-wrap -mx-3">
+          <!-- Total de Agentes -->
+          <div class="w-full max-w-full px-3 mb-6 sm:w-1/2 sm:flex-none xl:mb-0 xl:w-1/4">
+            <div class="relative flex flex-col min-w-0 break-words bg-white shadow-xl dark:bg-slate-850 dark:shadow-dark-xl rounded-2xl bg-clip-border">
+              <div class="flex-auto p-4">
+                <div class="flex flex-row -mx-3">
+                  <div class="flex-none w-full max-w-full px-3">
+                    <div>
+                      <p class="mb-0 font-sans text-sm font-semibold leading-normal uppercase dark:text-white dark:opacity-60">Total de Agentes</p>
+                      <h5 class="mb-2 font-bold dark:text-white" id="total-agents">-</h5>
+                      <p class="mb-0 dark:text-white dark:opacity-60">
+                        <span class="text-sm font-bold leading-normal text-emerald-500" id="agents-change">+0</span>
+                        desde ontem
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Workflows Ativos -->
+          <div class="w-full max-w-full px-3 mb-6 sm:w-1/2 sm:flex-none xl:mb-0 xl:w-1/4">
+            <div class="relative flex flex-col min-w-0 break-words bg-white shadow-xl dark:bg-slate-850 dark:shadow-dark-xl rounded-2xl bg-clip-border">
+              <div class="flex-auto p-4">
+                <div class="flex flex-row -mx-3">
+                  <div class="flex-none w-full max-w-full px-3">
+                    <div>
+                      <p class="mb-0 font-sans text-sm font-semibold leading-normal uppercase dark:text-white dark:opacity-60">Workflows Ativos</p>
+                      <h5 class="mb-2 font-bold dark:text-white" id="active-workflows">-</h5>
+                      <p class="mb-0 dark:text-white dark:opacity-60">
+                        <span class="text-sm font-bold leading-normal text-emerald-500" id="workflows-change">+0</span>
+                        esta semana
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Execuções Hoje -->
+          <div class="w-full max-w-full px-3 mb-6 sm:w-1/2 sm:flex-none xl:mb-0 xl:w-1/4">
+            <div class="relative flex flex-col min-w-0 break-words bg-white shadow-xl dark:bg-slate-850 dark:shadow-dark-xl rounded-2xl bg-clip-border">
+              <div class="flex-auto p-4">
+                <div class="flex flex-row -mx-3">
+                  <div class="flex-none w-full max-w-full px-3">
+                    <div>
+                      <p class="mb-0 font-sans text-sm font-semibold leading-normal uppercase dark:text-white dark:opacity-60">Execuções Hoje</p>
+                      <h5 class="mb-2 font-bold dark:text-white" id="executions-today">-</h5>
+                      <p class="mb-0 dark:text-white dark:opacity-60">
+                        <span class="text-sm font-bold leading-normal text-cyan-500" id="executions-status">Em progresso</span>
+                        status atual
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Costs Today -->
+          <div class="w-full max-w-full px-3 sm:w-1/2 sm:flex-none xl:w-1/4">
+            <div class="relative flex flex-col min-w-0 break-words bg-white shadow-xl dark:bg-slate-850 dark:shadow-dark-xl rounded-2xl bg-clip-border">
+              <div class="flex-auto p-4">
+                <div class="flex flex-row -mx-3">
+                  <div class="flex-none w-full max-w-full px-3">
+                    <div>
+                      <p class="mb-0 font-sans text-sm font-semibold leading-normal uppercase dark:text-white dark:opacity-60">Custos Hoje</p>
+                      <h5 class="mb-2 font-bold dark:text-white" id="costs-today">$0.00</h5>
+                      <p class="mb-0 dark:text-white dark:opacity-60">
+                        <span class="text-sm font-bold leading-normal text-green-500" id="tokens-today">0</span>
+                        tokens utilizados
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visão Geral da Plataforma -->
+        <div class="flex flex-wrap mt-6 -mx-3">
+          <!-- Atividade dos Agentes -->
+          <div class="w-full max-w-full px-3 mt-0 lg:w-7/12 lg:flex-none">
+            <div class="border-black/12.5 dark:bg-slate-850 dark:shadow-dark-xl shadow-xl relative z-20 flex min-w-0 flex-col break-words rounded-2xl border-0 border-solid bg-white bg-clip-border">
+              <div class="border-black/12.5 mb-0 rounded-t-2xl border-b-0 border-solid p-6 pt-4 pb-0">
+                <h6 class="capitalize dark:text-white">Atividade da Plataforma</h6>
+                <p class="mb-0 text-sm leading-normal dark:text-white dark:opacity-60">
+                  <i class="fa fa-arrow-up text-emerald-500"></i>
+                  <span class="font-semibold" id="activity-executions-count">0 execuções</span> hoje
+                </p>
+              </div>
+              <div class="flex-auto p-4">
+                <div id="recent-activity" class="space-y-4 max-h-80 overflow-y-auto">
+                  <!-- Atividades serão carregadas aqui -->
+                  <div class="text-center py-8">
+                    <i class="fas fa-spinner fa-spin text-2xl text-gray-400 mb-2"></i>
+                    <p class="text-gray-500">Carregando atividades...</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Actions -->
+          <div class="w-full max-w-full px-3 lg:w-5/12 lg:flex-none">
+            <div class="relative w-full h-full bg-white rounded-2xl shadow-xl dark:bg-slate-850 dark:shadow-dark-xl">
+              <div class="p-6 pb-0 mb-0 border-b-0 border-b-solid rounded-t-2xl border-b-transparent">
+                <h6 class="capitalize dark:text-white">Ações Rápidas</h6>
+              </div>
+              <div class="flex-auto p-4">
+                <ul class="flex flex-col pl-0 mb-0 rounded-lg">
+                  <!-- Criar Agente -->
+                  <li class="relative flex justify-between py-3 pr-4 mb-2 border-0 rounded-xl text-inherit cursor-pointer transition-all duration-300 hover:bg-gray-50 dark:hover:bg-slate-900" onclick="window.location.href='./agents.html'">
+                    <div class="flex items-center">
+                      <div class="inline-block w-8 h-8 mr-4 text-center bg-white bg-center shadow-sm rounded-xl flex items-center justify-center">
+                        <i class="text-orange-500 fas fa-robot text-xs"></i>
+                      </div>
+                      <div class="flex flex-col">
+                        <h6 class="mb-1 text-sm leading-normal text-slate-700 dark:text-white">Criar Agente</h6>
+                        <span class="text-xs leading-tight text-slate-400 dark:text-white/80">Configure um novo agente IA</span>
+                      </div>
+                    </div>
+                    <div class="flex">
+                      <i class="fas fa-chevron-right text-slate-400 text-xs mt-3"></i>
+                    </div>
+                  </li>
+                  
+                  <!-- Criar Workflow -->
+                  <li class="relative flex justify-between py-3 pr-4 mb-2 border-0 rounded-xl text-inherit cursor-pointer transition-all duration-300 hover:bg-gray-50 dark:hover:bg-slate-900" onclick="window.location.href='./workflows.html'">
+                    <div class="flex items-center">
+                      <div class="inline-block w-8 h-8 mr-4 text-center bg-white bg-center shadow-sm rounded-xl flex items-center justify-center">
+                        <i class="text-emerald-500 fas fa-sitemap text-xs"></i>
+                      </div>
+                      <div class="flex flex-col">
+                        <h6 class="mb-1 text-sm leading-normal text-slate-700 dark:text-white">Desenhar Workflow</h6>
+                        <span class="text-xs leading-tight text-slate-400 dark:text-white/80">Editor visual de workflows</span>
+                      </div>
+                    </div>
+                    <div class="flex">
+                      <i class="fas fa-chevron-right text-slate-400 text-xs mt-3"></i>
+                    </div>
+                  </li>
+                  
+                  <!-- Gerenciar Prompts -->
+                  <li class="relative flex justify-between py-3 pr-4 mb-2 border-0 rounded-xl text-inherit cursor-pointer transition-all duration-300 hover:bg-gray-50 dark:hover:bg-slate-900" onclick="window.location.href='./prompts.html'">
+                    <div class="flex items-center">
+                      <div class="inline-block w-8 h-8 mr-4 text-center bg-white bg-center shadow-sm rounded-xl flex items-center justify-center">
+                        <i class="text-lime-500 fas fa-file-lines text-xs"></i>
+                      </div>
+                      <div class="flex flex-col">
+                        <h6 class="mb-1 text-sm leading-normal text-slate-700 dark:text-white">Gerenciar Prompts</h6>
+                        <span class="text-xs leading-tight text-slate-400 dark:text-white/80">Criar e versionar prompts</span>
+                      </div>
+                    </div>
+                    <div class="flex">
+                      <i class="fas fa-chevron-right text-slate-400 text-xs mt-3"></i>
+                    </div>
+                  </li>
+
+                  <!-- Gerenciar Knowledge Stores -->
+                  <li class="relative flex justify-between py-3 pr-4 border-0 rounded-xl text-inherit cursor-pointer transition-all duration-300 hover:bg-gray-50 dark:hover:bg-slate-900" onclick="window.location.href='./knowledge-stores.html'">
+                    <div class="flex items-center">
+                      <div class="inline-block w-8 h-8 mr-4 text-center bg-white bg-center shadow-sm rounded-xl flex items-center justify-center">
+                        <i class="text-red-600 fas fa-brain text-xs"></i>
+                      </div>
+                      <div class="flex flex-col">
+                        <h6 class="mb-1 text-sm leading-normal text-slate-700 dark:text-white">Knowledge Stores</h6>
+                        <span class="text-xs leading-tight text-slate-400 dark:text-white/80">Gerenciar base de conhecimento</span>
+                      </div>
+                    </div>
+                    <div class="flex">
+                      <i class="fas fa-chevron-right text-slate-400 text-xs mt-3"></i>
+                    </div>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Status e Recursos da Plataforma -->
+        <div class="flex flex-wrap mt-6 -mx-3">
+          <!-- Agentes por Status -->
+          <div class="w-full max-w-full px-3 mt-0 mb-6 lg:mb-0 lg:w-7/12 lg:flex-none">
+            <div class="relative flex flex-col min-w-0 break-words bg-white border-0 border-solid shadow-xl dark:bg-slate-850 dark:shadow-dark-xl dark:bg-gray-950 border-black-125 rounded-2xl bg-clip-border">
+              <div class="p-4 pb-0 mb-0 rounded-t-4">
+                <div class="flex justify-between">
+                  <h6 class="mb-2 dark:text-white">Agentes por Performance</h6>
+                </div>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="items-center w-full mb-4 align-top border-collapse border-gray-200 dark:border-white/40">
+                  <tbody id="agents-performance-table">
+                    <!-- Dados serão carregados dinamicamente -->
+                    <tr>
+                      <td class="p-2 align-middle bg-transparent border-b w-3/10 whitespace-nowrap dark:border-white/40" colspan="4">
+                        <div class="text-center py-4">
+                          <i class="fas fa-spinner fa-spin text-gray-400 mr-2"></i>
+                          <span class="text-gray-500">Carregando dados dos agentes...</span>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Recursos da Plataforma -->
+          <div class="w-full max-w-full px-3 mt-0 lg:w-5/12 lg:flex-none">
+            <div class="border-black/12.5 shadow-xl dark:bg-slate-850 dark:shadow-dark-xl relative flex min-w-0 flex-col break-words rounded-2xl border-0 border-solid bg-white bg-clip-border">
+              <div class="p-4 pb-0 rounded-t-4">
+                <h6 class="mb-0 dark:text-white">Status dos Componentes</h6>
+              </div>
+              <div class="flex-auto p-4">
+                <ul class="flex flex-col pl-0 mb-0 rounded-lg">
+                  <!-- API Status -->
+                  <li class="relative flex justify-between py-2 pr-4 mb-2 border-0 rounded-t-lg rounded-xl text-inherit">
+                    <div class="flex items-center">
+                      <div class="inline-block w-8 h-8 mr-4 text-center bg-white bg-center shadow-sm rounded-xl flex items-center justify-center">
+                        <i class="text-blue-500 fas fa-cloud text-xs"></i>
+                      </div>
+                      <div class="flex flex-col">
+                        <h6 class="mb-1 text-sm leading-normal text-slate-700 dark:text-white">API Backend</h6>
+                        <span class="text-xs leading-tight dark:text-white/80" id="api-status">
+                          <span class="font-semibold text-gray-500">Carregando...</span>
+                        </span>
+                      </div>
+                    </div>
+                    <div class="flex">
+                      <span class="inline-block w-2 h-2 bg-gray-400 rounded-full mt-3" id="api-indicator"></span>
+                    </div>
+                  </li>
+                  
+                  <!-- Database Status -->
+                  <li class="relative flex justify-between py-2 pr-4 mb-2 border-0 rounded-xl text-inherit">
+                    <div class="flex items-center">
+                      <div class="inline-block w-8 h-8 mr-4 text-center bg-white bg-center shadow-sm rounded-xl flex items-center justify-center">
+                        <i class="text-purple-500 fas fa-database text-xs"></i>
+                      </div>
+                      <div class="flex flex-col">
+                        <h6 class="mb-1 text-sm leading-normal text-slate-700 dark:text-white">PostgreSQL</h6>
+                        <span class="text-xs leading-tight dark:text-white/80" id="database-status">
+                          <span class="font-semibold text-gray-500">Carregando...</span>
+                        </span>
+                      </div>
+                    </div>
+                    <div class="flex">
+                      <span class="inline-block w-2 h-2 bg-emerald-500 rounded-full mt-3"></span>
+                    </div>
+                  </li>
+                  
+                  <!-- Redis Cache -->
+                  <li class="relative flex justify-between py-2 pr-4 mb-2 border-0 rounded-b-lg rounded-xl text-inherit">
+                    <div class="flex items-center">
+                      <div class="inline-block w-8 h-8 mr-4 text-center bg-white bg-center shadow-sm rounded-xl flex items-center justify-center">
+                        <i class="text-orange-500 fas fa-bolt text-xs"></i>
+                      </div>
+                      <div class="flex flex-col">
+                        <h6 class="mb-1 text-sm leading-normal text-slate-700 dark:text-white">Redis Cache</h6>
+                        <span class="text-xs leading-tight dark:text-white/80" id="redis-status">
+                          <span class="font-semibold text-gray-500">Carregando...</span>
+                        </span>
+                      </div>
+                    </div>
+                    <div class="flex">
+                      <span class="inline-block w-2 h-2 bg-emerald-500 rounded-full mt-3"></span>
+                    </div>
+                  </li>
+                  
+                  <!-- OpenAI/LLM -->
+                  <li class="relative flex justify-between py-2 pr-4 border-0 rounded-b-lg rounded-xl text-inherit">
+                    <div class="flex items-center">
+                      <div class="inline-block w-8 h-8 mr-4 text-center bg-white bg-center shadow-sm rounded-xl flex items-center justify-center">
+                        <i class="text-pink-500 fas fa-brain text-xs"></i>
+                      </div>
+                      <div class="flex flex-col">
+                        <h6 class="mb-1 text-sm leading-normal text-slate-700 dark:text-white">LLM Services</h6>
+                        <span class="text-xs leading-tight dark:text-white/80" id="llm-status">
+                          <span class="font-semibold text-gray-500">Carregando...</span>
+                        </span>
+                      </div>
+                    </div>
+                    <div class="flex">
+                      <span class="inline-block w-2 h-2 bg-emerald-500 rounded-full mt-3"></span>
+                    </div>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+      </div>
+      <!-- end cards -->
+    </main>
+  </body>
+  <!-- plugin for scrollbar  -->
+  <script src="./assets/js/plugins/perfect-scrollbar.min.js" async></script>
+  <!-- main script file  -->
+  <script src="./assets/js/argon-dashboard-tailwind.js?v=1.0.1" async></script>
+  
+  <!-- Environment configuration -->
+  <script src="./config.js?v=2"></script>
+  
+  <script>
+    // API Base URL from environment or default
+    const API_BASE_URL = window.ENV?.API_BASE_URL || '/api/v1';
+    
+    // Dashboard data
+    let dashboardData = {
+      agents: [],
+      workflows: [],
+      executions: [],
+      knowledgeStores: [],
+      systemHealth: null
+    };
+
+    // Load dashboard data on page load
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log('🚀 Dashboard iniciando...');
+      console.log('📡 API Base URL:', API_BASE_URL);
+      console.log('🔧 Window.ENV:', window.ENV);
+      loadDashboardData();
+      setInterval(loadDashboardData, 30000); // Update every 30 seconds
+    });
+
+    // Load all dashboard data
+    async function loadDashboardData() {
+      try {
+        await Promise.all([
+          loadAgents(),
+          loadWorkflows(),
+          loadExecutions(),
+          loadKnowledgeStores(),
+          loadSystemHealth()
+        ]);
+        
+        updateDashboardMetrics();
+        updateRecentActivity();
+        updateAgentsPerformanceTable();
+        updateSystemHealth();
+      } catch (error) {
+        console.error('Error loading dashboard data:', error);
+        showErrorMessage('Erro ao carregar dados do dashboard');
+      }
+    }
+
+    // Load agents data
+    async function loadAgents() {
+      try {
+        console.log('🤖 Carregando agentes de:', `${API_BASE_URL}/agents/`);
+        const response = await fetch(`${API_BASE_URL}/agents/`);
+        if (!response.ok) throw new Error('Failed to fetch agents');
+        dashboardData.agents = await response.json();
+        console.log('✅ Agentes carregados:', dashboardData.agents.length);
+      } catch (error) {
+        console.error('❌ Erro carregando agentes:', error);
+        dashboardData.agents = [];
+      }
+    }
+
+    // Load workflows data
+    async function loadWorkflows() {
+      try {
+        const response = await fetch(`${API_BASE_URL}/workflows/`);
+        if (!response.ok) throw new Error('Failed to fetch workflows');
+        dashboardData.workflows = await response.json();
+      } catch (error) {
+        console.error('Error loading workflows:', error);
+        dashboardData.workflows = [];
+      }
+    }
+
+    // Load executions data
+    async function loadExecutions() {
+      try {
+        const response = await fetch(`${API_BASE_URL}/executions/`);
+        if (!response.ok) throw new Error('Failed to fetch executions');
+        const allExecutions = await response.json();
+        
+        // Filter today's executions using started_at field
+        const today = new Date().toDateString();
+        dashboardData.executions = allExecutions.filter(exec => {
+          // Use started_at field (which exists) instead of created_at
+          if (exec.started_at) {
+            return new Date(exec.started_at).toDateString() === today;
+          }
+          return false;
+        });
+        
+        console.log(`📊 Dashboard: Found ${allExecutions.length} total executions, ${dashboardData.executions.length} today`);
+      } catch (error) {
+        console.error('Error loading executions:', error);
+        dashboardData.executions = [];
+      }
+    }
+
+    // Load knowledge stores data
+    async function loadKnowledgeStores() {
+      try {
+        const response = await fetch(`${API_BASE_URL}/knowledge-stores/`);
+        if (!response.ok) throw new Error('Failed to fetch knowledge stores');
+        dashboardData.knowledgeStores = await response.json();
+      } catch (error) {
+        console.error('Error loading knowledge stores:', error);
+        dashboardData.knowledgeStores = [];
+      }
+    }
+
+    // Load system health data
+    async function loadSystemHealth() {
+      try {
+        console.log('🏥 Carregando health check de: http://localhost:8000/health');
+        const response = await fetch('http://localhost:8000/health');
+        if (!response.ok) throw new Error('Failed to fetch system health');
+        dashboardData.systemHealth = await response.json();
+        console.log('✅ Health check OK:', dashboardData.systemHealth);
+      } catch (error) {
+        console.error('❌ Erro no health check:', error);
+        dashboardData.systemHealth = { status: 'error', message: 'Unable to connect' };
+      }
+    }
+
+    // Update dashboard metrics cards
+    function updateDashboardMetrics() {
+      // Total Agents
+      document.getElementById('total-agents').textContent = dashboardData.agents.length;
+      
+      // Calculate real change in agents (comparing to yesterday if we had historical data)
+      // For now, just hide the change indicator or show 0
+      document.getElementById('agents-change').textContent = '0';
+
+      // Active Workflows
+      document.getElementById('active-workflows').textContent = dashboardData.workflows.length;
+      
+      // Calculate real change in workflows (comparing to last week if we had historical data)
+      // For now, just hide the change indicator or show 0
+      document.getElementById('workflows-change').textContent = '0';
+
+      // Today's Executions
+      document.getElementById('executions-today').textContent = dashboardData.executions.length;
+      const runningExecutions = dashboardData.executions.filter(exec => exec.status === 'running').length;
+      const pendingExecutions = dashboardData.executions.filter(exec => exec.status === 'pending').length;
+      const successExecutions = dashboardData.executions.filter(exec => exec.status === 'success').length;
+      const errorExecutions = dashboardData.executions.filter(exec => exec.status === 'error').length;
+      
+      // Show real status based on actual executions
+      let statusText = 'Parado';
+      if (runningExecutions > 0) {
+        statusText = `${runningExecutions} executando`;
+      } else if (pendingExecutions > 0) {
+        statusText = `${pendingExecutions} pendente(s)`;
+      } else if (successExecutions > 0) {
+        statusText = 'Concluído';
+      } else if (errorExecutions > 0) {
+        statusText = 'Erro detectado';
+      }
+      document.getElementById('executions-status').textContent = statusText;
+
+      // Calculate costs and tokens for today
+      const totalCostToday = dashboardData.executions.reduce((sum, exec) => 
+        sum + (exec.total_cost_usd || 0), 0);
+      const totalTokensToday = dashboardData.executions.reduce((sum, exec) => 
+        sum + (exec.input_tokens || 0) + (exec.output_tokens || 0), 0);
+      
+      // Update costs metrics
+      document.getElementById('costs-today').textContent = formatCost(totalCostToday);
+      document.getElementById('tokens-today').textContent = totalTokensToday.toLocaleString();
+      
+      // Update activity count
+      document.getElementById('activity-executions-count').textContent = `${dashboardData.executions.length} execuções`;
+    }
+
+    // Update recent activity feed with only real data
+    function updateRecentActivity() {
+      const container = document.getElementById('recent-activity');
+      if (!container) return;
+
+      // Create activity items from recent executions only (no mock data)
+      const activities = [];
+      
+      // Add recent executions (real data only)
+      const recentExecutions = dashboardData.executions
+        .sort((a, b) => new Date(b.started_at || b.finished_at) - new Date(a.started_at || a.finished_at))
+        .slice(0, 10);
+      
+      recentExecutions.forEach(execution => {
+        // Find the workflow name for this execution
+        const workflow = dashboardData.workflows.find(w => w.id === execution.workflow_id);
+        const workflowName = workflow ? workflow.name : 'Workflow Desconhecido';
+        
+        activities.push({
+          type: 'execution',
+          title: 'Execução de Workflow',
+          description: `"${workflowName}" - ${getStatusText(execution.status)}`,
+          time: formatTimeAgo(execution.started_at || execution.finished_at),
+          icon: 'fas fa-play-circle',
+          color: getStatusColor(execution.status)
+        });
+      });
+
+      // Add recent agents created (real data only)
+      const recentAgents = dashboardData.agents
+        .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+        .slice(0, 3);
+      
+      recentAgents.forEach(agent => {
+        activities.push({
+          type: 'agent',
+          title: 'Agente Criado',
+          description: `Novo agente "${agent.name}" (${agent.model})`,
+          time: formatTimeAgo(agent.created_at),
+          icon: 'fas fa-robot',
+          color: 'text-orange-500'
+        });
+      });
+
+      // Add recent workflows created (real data only)
+      const recentWorkflows = dashboardData.workflows
+        .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+        .slice(0, 2);
+      
+      recentWorkflows.forEach(workflow => {
+        activities.push({
+          type: 'workflow',
+          title: 'Workflow Criado',
+          description: `Novo workflow "${workflow.name}" configurado`,
+          time: formatTimeAgo(workflow.created_at),
+          icon: 'fas fa-sitemap',
+          color: 'text-emerald-500'
+        });
+      });
+
+      // Sort all activities by time and take the most recent ones
+      activities.sort((a, b) => {
+        // We'll need to convert time back to date for proper sorting
+        // For now, keep the current order as executions are already sorted
+        return 0;
+      });
+
+      // Render activities
+      if (activities.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8">
+            <i class="fas fa-inbox text-2xl text-gray-400 mb-2"></i>
+            <p class="text-gray-500">Nenhuma atividade recente</p>
+          </div>
+        `;
+      } else {
+        container.innerHTML = activities.slice(0, 8).map(activity => `
+          <div class="relative flex justify-between py-3 pr-4 mb-2 border-0 rounded-xl text-inherit">
+            <div class="flex items-center">
+              <div class="inline-block w-8 h-8 mr-4 text-center bg-white bg-center shadow-sm rounded-xl flex items-center justify-center">
+                <i class="${activity.icon} text-xs ${activity.color}"></i>
+              </div>
+              <div class="flex flex-col">
+                <h6 class="mb-1 text-sm leading-normal text-slate-700 dark:text-white">${activity.title}</h6>
+                <span class="text-xs leading-tight text-slate-400 dark:text-white/80">${activity.description}</span>
+                <span class="text-xs leading-tight text-slate-400 dark:text-white/80 mt-1">${activity.time}</span>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    // Update agents performance table
+    function updateAgentsPerformanceTable() {
+      const tbody = document.getElementById('agents-performance-table');
+      if (!tbody) return;
+
+      if (dashboardData.agents.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td class="p-2 align-middle bg-transparent border-b w-3/10 whitespace-nowrap dark:border-white/40" colspan="4">
+              <div class="text-center py-4">
+                <i class="fas fa-robot text-gray-400 mr-2"></i>
+                <span class="text-gray-500">Nenhum agente encontrado</span>
+              </div>
+            </td>
+          </tr>
+        `;
+      } else {
+        tbody.innerHTML = dashboardData.agents.slice(0, 4).map(agent => `
+          <tr>
+            <td class="p-2 align-middle bg-transparent border-b w-3/10 whitespace-nowrap dark:border-white/40">
+              <div class="flex items-center px-2 py-1">
+                <div class="w-8 h-8 bg-orange-500 rounded-lg flex items-center justify-center mr-3">
+                  <i class="fas fa-robot text-white text-xs"></i>
+                </div>
+                <div class="ml-2">
+                  <p class="mb-0 text-xs font-semibold leading-tight dark:text-white dark:opacity-60">Agente:</p>
+                  <h6 class="mb-0 text-sm leading-normal dark:text-white">${agent.name}</h6>
+                </div>
+              </div>
+            </td>
+            <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap dark:border-white/40">
+              <div class="text-center">
+                <p class="mb-0 text-xs font-semibold leading-tight dark:text-white dark:opacity-60">Modelo:</p>
+                <h6 class="mb-0 text-sm leading-normal dark:text-white">${agent.model}</h6>
+              </div>
+            </td>
+            <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap dark:border-white/40">
+              <div class="text-center">
+                <p class="mb-0 text-xs font-semibold leading-tight dark:text-white dark:opacity-60">Temp:</p>
+                <h6 class="mb-0 text-sm leading-normal dark:text-white">${agent.temperature}</h6>
+              </div>
+            </td>
+            <td class="p-2 text-sm leading-normal align-middle bg-transparent border-b whitespace-nowrap dark:border-white/40">
+              <div class="flex-1 text-center">
+                <p class="mb-0 text-xs font-semibold leading-tight dark:text-white dark:opacity-60">Status:</p>
+                <h6 class="mb-0 text-sm leading-normal dark:text-white">
+                  <span class="px-2 py-1 text-xs font-semibold text-green-800 bg-green-100 rounded-full">Ativo</span>
+                </h6>
+              </div>
+            </td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    // Helper functions
+    function getStatusBadge(status) {
+      const badges = {
+        'success': '<span class="px-2 py-1 text-xs font-semibold text-green-800 bg-green-100 rounded-full">Sucesso</span>',
+        'error': '<span class="px-2 py-1 text-xs font-semibold text-red-800 bg-red-100 rounded-full">Erro</span>',
+        'running': '<span class="px-2 py-1 text-xs font-semibold text-blue-800 bg-blue-100 rounded-full">Executando</span>',
+        'pending': '<span class="px-2 py-1 text-xs font-semibold text-yellow-800 bg-yellow-100 rounded-full">Pendente</span>'
+      };
+      return badges[status] || '<span class="px-2 py-1 text-xs font-semibold text-gray-800 bg-gray-100 rounded-full">Desconhecido</span>';
+    }
+
+    function getStatusText(status) {
+      const texts = {
+        'success': 'Concluído com sucesso',
+        'error': 'Falha na execução',
+        'running': 'Em execução',
+        'pending': 'Aguardando execução'
+      };
+      return texts[status] || 'Status desconhecido';
+    }
+
+    function getStatusColor(status) {
+      const colors = {
+        'success': 'text-green-500',
+        'error': 'text-red-500',
+        'running': 'text-blue-500',
+        'pending': 'text-yellow-500'
+      };
+      return colors[status] || 'text-gray-500';
+    }
+
+    function formatTimeAgo(dateString) {
+      const date = new Date(dateString);
+      const now = new Date();
+      const diffInSeconds = Math.floor((now - date) / 1000);
+      
+      if (diffInSeconds < 60) return 'Agora há pouco';
+      if (diffInSeconds < 3600) return `${Math.floor(diffInSeconds / 60)} min atrás`;
+      if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)} h atrás`;
+      return `${Math.floor(diffInSeconds / 86400)} dias atrás`;
+    }
+
+    // Format cost for display
+    function formatCost(cost) {
+      if (!cost || cost === 0) return '$0.00';
+      
+      if (cost < 0.001) {
+        return `$${cost.toFixed(6)}`;
+      } else if (cost < 0.01) {
+        return `$${cost.toFixed(4)}`;
+      } else {
+        return `$${cost.toFixed(2)}`;
+      }
+    }
+
+    // Update system health status components
+    function updateSystemHealth() {
+      const apiStatus = document.getElementById('api-status');
+      const apiIndicator = document.getElementById('api-indicator');
+      const databaseStatus = document.getElementById('database-status');
+      const redisStatus = document.getElementById('redis-status');
+      const llmStatus = document.getElementById('llm-status');
+
+      if (dashboardData.systemHealth && dashboardData.systemHealth.status === 'healthy') {
+        // API Backend is healthy
+        apiStatus.innerHTML = '<span class="font-semibold text-emerald-500">Online</span> - Respondendo';
+        apiIndicator.className = 'inline-block w-2 h-2 bg-emerald-500 rounded-full mt-3';
+
+        // Show basic status for other components (could be enhanced with more detailed health checks)
+        databaseStatus.innerHTML = '<span class="font-semibold text-emerald-500">Conectado</span> - Operacional';
+        redisStatus.innerHTML = '<span class="font-semibold text-emerald-500">Ativo</span> - Cache disponível';
+        llmStatus.innerHTML = '<span class="font-semibold text-emerald-500">Disponível</span> - APIs configuradas';
+      } else {
+        // System is not healthy
+        apiStatus.innerHTML = '<span class="font-semibold text-red-500">Offline</span> - Sem conexão';
+        apiIndicator.className = 'inline-block w-2 h-2 bg-red-500 rounded-full mt-3';
+
+        databaseStatus.innerHTML = '<span class="font-semibold text-red-500">Erro</span> - Sem conexão';
+        redisStatus.innerHTML = '<span class="font-semibold text-red-500">Erro</span> - Indisponível';
+        llmStatus.innerHTML = '<span class="font-semibold text-red-500">Erro</span> - Sem acesso';
+      }
+    }
+
+    function showErrorMessage(message) {
+      // You could implement a toast notification here
+      console.error(message);
+    }
+  </script>
+</html>

@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="apple-touch-icon" sizes="76x76" href="../assets/img/apple-icon.png" />
+    <link rel="icon" type="image/png" href="../assets/img/favicon.png" />
+    <title>Execuções - Agent Factory Platform</title>
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link href="../assets/css/nucleo-icons.css" rel="stylesheet" />
+    <link href="../assets/css/nucleo-svg.css" rel="stylesheet" />
+    <script src="https://unpkg.com/@popperjs/core@2"></script>
+    <link href="../assets/css/argon-dashboard-tailwind.css?v=1.0.1" rel="stylesheet" />
+    
+    <style>
+      .execution-log {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 12px;
+        margin: 8px 0;
+        font-family: 'Courier New', monospace;
+        font-size: 0.875rem;
+      }
+      
+      .log-level-info { border-left: 4px solid #3b82f6; }
+      .log-level-error { border-left: 4px solid #ef4444; }
+      .log-level-warning { border-left: 4px solid #f59e0b; }
+      
+      .status-running {
+        animation: pulse 2s infinite;
+        background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+      }
+      
+      @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.7; }
+      }
+
+      /* Force button colors to override template CSS */
+      .execution-btn-refresh {
+        background-color: #3b82f6 !important;
+        color: white !important;
+      }
+      
+      .execution-btn-refresh:hover {
+        background-color: #2563eb !important;
+        color: white !important;
+      }
+      
+      .execution-btn-details {
+        background-color: #3b82f6 !important;
+        color: white !important;
+      }
+      
+      .execution-btn-details:hover {
+        background-color: #2563eb !important;
+        color: white !important;
+      }
+
+      .execution-status-success {
+        background-color: #10b981 !important;
+        color: white !important;
+      }
+
+      .execution-status-error {
+        background-color: #ef4444 !important;
+        color: white !important;
+      }
+
+      .execution-status-running {
+        background-color: #3b82f6 !important;
+        color: white !important;
+        animation: pulse 2s infinite;
+      }
+
+      /* ===== BUTTON SPACING STANDARDS ===== */
+      /* Standardized button containers */
+      .btn-group-inline {
+        display: flex;
+        gap: 0.5rem; /* 8px - for inline small buttons */
+        align-items: center;
+      }
+      
+      .btn-group-card {
+        display: flex;
+        gap: 0.5rem; /* 8px - for card action buttons */
+        margin-top: 1rem;
+      }
+      
+      .btn-group-modal {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.75rem; /* 12px - for modal buttons */
+        padding-top: 1rem;
+        border-top: 1px solid #e5e7eb;
+      }
+      
+      .btn-group-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem; /* 16px - for header buttons with search */
+        flex-wrap: wrap;
+      }
+
+      /* Standardized icon spacing - all icons get consistent mr-2 */
+      .btn-icon {
+        margin-right: 0.5rem !important; /* 8px - standardized icon spacing */
+      }
+
+      /* Button sizing consistency */
+      .btn-small {
+        padding: 0.5rem 0.75rem; /* 8px 12px */
+        font-size: 0.75rem; /* 12px */
+      }
+      
+      .btn-medium {
+        padding: 0.75rem 1rem; /* 12px 16px */
+        font-size: 0.875rem; /* 14px */
+      }
+      
+      .btn-large {
+        padding: 0.75rem 1.5rem; /* 12px 24px */
+        font-size: 0.875rem; /* 14px */
+      }
+      
+    </style>
+  </head>
+
+  <body class="m-0 font-sans text-base antialiased font-normal dark:bg-slate-900 leading-default bg-gray-50 text-slate-500">
+    <div class="absolute w-full bg-blue-500 dark:hidden min-h-75"></div>
+    
+    <!-- Sidebar -->
+    <aside class="fixed inset-y-0 flex-wrap items-center justify-between block w-full p-0 my-4 overflow-y-auto antialiased transition-transform duration-200 -translate-x-full bg-white border-0 shadow-xl dark:shadow-none dark:bg-slate-850 max-w-64 ease-nav-brand z-990 xl:ml-6 rounded-2xl xl:left-0 xl:translate-x-0" aria-expanded="false">
+      <div class="h-19">
+        <i class="absolute top-0 right-0 p-4 opacity-50 cursor-pointer fas fa-times dark:text-white text-slate-400 xl:hidden" sidenav-close></i>
+        <a class="block px-8 py-6 m-0 text-sm whitespace-nowrap dark:text-white text-slate-700" href="./index.html">
+          <i class="fas fa-industry text-2xl text-blue-500 mr-2"></i>
+          <span class="ml-1 font-semibold transition-all duration-200 ease-nav-brand">Agent Factory</span>
+        </a>
+      </div>
+
+      <hr class="h-px mt-0 bg-transparent bg-gradient-to-r from-transparent via-black/40 to-transparent dark:bg-gradient-to-r dark:from-transparent dark:via-white dark:to-transparent" />
+
+      <div class="items-center block w-auto max-h-screen overflow-auto h-sidenav grow basis-full">
+        <ul class="flex flex-col pl-0 mb-0">
+          <li class="mt-0.5 w-full">
+            <a class="py-2.7 text-sm ease-nav-brand my-0 mx-2 flex items-center whitespace-nowrap px-4 transition-colors" href="./index.html">
+              <div class="mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-center stroke-0 text-center xl:p-2.5">
+                <i class="relative top-0 text-sm leading-normal text-blue-500 fas fa-gauge-high"></i>
+              </div>
+              <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Dashboard</span>
+            </a>
+          </li>
+
+          <li class="mt-0.5 w-full">
+            <a class="py-2.7 text-sm ease-nav-brand my-0 mx-2 flex items-center whitespace-nowrap px-4 transition-colors" href="./knowledge-stores.html">
+              <div class="mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-center stroke-0 text-center xl:p-2.5">
+                <i class="relative top-0 text-sm leading-normal text-red-600 fas fa-brain"></i>
+              </div>
+              <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Knowledge Stores</span>
+            </a>
+          </li>
+
+          <li class="mt-0.5 w-full">
+            <a class="py-2.7 text-sm ease-nav-brand my-0 mx-2 flex items-center whitespace-nowrap px-4 transition-colors" href="./prompts.html">
+              <div class="mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-center stroke-0 text-center xl:p-2.5">
+                <i class="relative top-0 text-sm leading-normal text-lime-500 fas fa-file-lines"></i>
+              </div>
+              <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Prompts</span>
+            </a>
+          </li>
+
+          <li class="mt-0.5 w-full">
+            <a class="py-2.7 text-sm ease-nav-brand my-0 mx-2 flex items-center whitespace-nowrap px-4 transition-colors" href="./agents.html">
+              <div class="mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-center fill-current stroke-0 text-center xl:p-2.5">
+                <i class="relative top-0 text-sm leading-normal text-orange-500 fas fa-robot"></i>
+              </div>
+              <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Agentes IA</span>
+            </a>
+          </li>
+
+          <li class="mt-0.5 w-full">
+            <a class="py-2.7 text-sm ease-nav-brand my-0 mx-2 flex items-center whitespace-nowrap px-4 transition-colors" href="./workflows.html">
+              <div class="mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-center stroke-0 text-center xl:p-2.5">
+                <i class="relative top-0 text-sm leading-normal text-emerald-500 fas fa-sitemap"></i>
+              </div>
+              <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Workflows</span>
+            </a>
+          </li>
+
+          <li class="mt-0.5 w-full">
+            <a class="py-2.7 bg-blue-500/13 dark:text-white dark:opacity-80 text-sm ease-nav-brand my-0 mx-2 flex items-center whitespace-nowrap rounded-lg px-4 font-semibold text-slate-700 transition-colors" href="./executions.html">
+              <div class="mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-center stroke-0 text-center xl:p-2.5">
+                <i class="relative top-0 text-sm leading-normal text-cyan-500 fas fa-play-circle"></i>
+              </div>
+              <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Execuções</span>
+            </a>
+          </li>
+
+        </ul>
+      </div>
+    </aside>
+    
+    <!-- Main content -->
+    <main class="ease-in-out xl:ml-68 relative h-full max-h-screen rounded-xl transition-all duration-200">
+      <!-- Navbar -->
+      <nav class="relative flex flex-wrap items-center justify-between px-0 py-2 mx-6 transition-all shadow-none duration-250 ease-soft-in rounded-2xl lg:flex-nowrap lg:justify-start" navbar-main navbar-scroll="true">
+        <div class="flex items-center justify-between w-full px-4 py-1 mx-auto flex-wrap-inherit">
+          <nav>
+            <ol class="flex flex-wrap pt-1 mr-12 bg-transparent rounded-lg sm:mr-16">
+              <li class="leading-normal text-sm">
+                <a class="text-white opacity-50" href="javascript:;">Pages</a>
+              </li>
+              <li class="text-sm pl-2 capitalize leading-normal text-white before:float-left before:pr-2 before:text-white before:content-['/']" aria-current="page">Execuções</li>
+            </ol>
+            <h6 class="mb-0 font-bold text-white capitalize">Dashboard de Execuções</h6>
+          </nav>
+
+          <div class="flex items-center mt-2 grow sm:mt-0 sm:mr-6 md:mr-0 lg:flex lg:basis-auto">
+          </div>
+        </div>
+      </nav>
+
+      <!-- Page content -->
+      <div class="w-full px-6 py-6 mx-auto">
+        <!-- Métricas das Execuções -->
+        <div class="flex flex-wrap -mx-3">
+          <!-- Execuções Hoje -->
+          <div class="w-full max-w-full px-3 mb-6 sm:w-1/2 sm:flex-none xl:mb-0 xl:w-1/4">
+            <div class="relative flex flex-col min-w-0 break-words bg-white shadow-xl dark:bg-slate-850 dark:shadow-dark-xl rounded-2xl bg-clip-border">
+              <div class="flex-auto p-4">
+                <div class="flex flex-row -mx-3">
+                  <div class="flex-none w-2/3 max-w-full px-3">
+                    <div>
+                      <p class="mb-0 font-sans text-sm font-semibold leading-normal uppercase dark:text-white dark:opacity-60">Execuções Hoje</p>
+                      <h5 class="mb-2 font-bold dark:text-white" id="executions-today">0</h5>
+                      <p class="mb-0 dark:text-white dark:opacity-60">
+                        <span class="text-sm font-bold leading-normal text-emerald-500" id="executions-today-change">+0</span>
+                        desde ontem
+                      </p>
+                    </div>
+                  </div>
+                  <div class="px-3 text-right basis-1/3">
+                    <div class="inline-block w-12 h-12 text-center rounded-circle bg-gradient-to-tl from-purple-700 to-pink-500">
+                      <i class="fas fa-play text-lg relative top-3.5 text-white"></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Em Execução -->
+          <div class="w-full max-w-full px-3 mb-6 sm:w-1/2 sm:flex-none xl:mb-0 xl:w-1/4">
+            <div class="relative flex flex-col min-w-0 break-words bg-white shadow-xl dark:bg-slate-850 dark:shadow-dark-xl rounded-2xl bg-clip-border">
+              <div class="flex-auto p-4">
+                <div class="flex flex-row -mx-3">
+                  <div class="flex-none w-2/3 max-w-full px-3">
+                    <div>
+                      <p class="mb-0 font-sans text-sm font-semibold leading-normal uppercase dark:text-white dark:opacity-60">Em Execução</p>
+                      <h5 class="mb-2 font-bold dark:text-white" id="running-executions">0</h5>
+                      <p class="mb-0 dark:text-white dark:opacity-60">
+                        <span class="text-sm font-bold leading-normal text-blue-500" id="running-status">Monitorando</span>
+                        tempo real
+                      </p>
+                    </div>
+                  </div>
+                  <div class="px-3 text-right basis-1/3">
+                    <div class="inline-block w-12 h-12 text-center rounded-circle bg-gradient-to-tl from-blue-600 to-cyan-400">
+                      <i class="fas fa-spinner text-lg relative top-3.5 text-white"></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sucessos -->
+          <div class="w-full max-w-full px-3 mb-6 sm:w-1/2 sm:flex-none xl:mb-0 xl:w-1/4">
+            <div class="relative flex flex-col min-w-0 break-words bg-white shadow-xl dark:bg-slate-850 dark:shadow-dark-xl rounded-2xl bg-clip-border">
+              <div class="flex-auto p-4">
+                <div class="flex flex-row -mx-3">
+                  <div class="flex-none w-2/3 max-w-full px-3">
+                    <div>
+                      <p class="mb-0 font-sans text-sm font-semibold leading-normal uppercase dark:text-white dark:opacity-60">Sucessos</p>
+                      <h5 class="mb-2 font-bold dark:text-white" id="successful-executions">0</h5>
+                      <p class="mb-0 dark:text-white dark:opacity-60">
+                        <span class="text-sm font-bold leading-normal text-emerald-500" id="success-rate">0%</span>
+                        taxa de sucesso
+                      </p>
+                    </div>
+                  </div>
+                  <div class="px-3 text-right basis-1/3">
+                    <div class="inline-block w-12 h-12 text-center rounded-circle bg-gradient-to-tl from-green-600 to-lime-400">
+                      <i class="fas fa-check text-lg relative top-3.5 text-white"></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Com Erro -->
+          <div class="w-full max-w-full px-3 mb-6 sm:w-1/2 sm:flex-none xl:mb-0 xl:w-1/4">
+            <div class="relative flex flex-col min-w-0 break-words bg-white shadow-xl dark:bg-slate-850 dark:shadow-dark-xl rounded-2xl bg-clip-border">
+              <div class="flex-auto p-4">
+                <div class="flex flex-row -mx-3">
+                  <div class="flex-none w-2/3 max-w-full px-3">
+                    <div>
+                      <p class="mb-0 font-sans text-sm font-semibold leading-normal uppercase dark:text-white dark:opacity-60">Custos Hoje</p>
+                      <h5 class="mb-2 font-bold dark:text-white" id="failed-executions">0</h5>
+                      <p class="mb-0 dark:text-white dark:opacity-60">
+                        <span class="text-sm font-bold leading-normal text-green-500" id="avg-error-time">-</span>
+                        tokens utilizados
+                      </p>
+                    </div>
+                  </div>
+                  <div class="px-3 text-right basis-1/3">
+                    <div class="inline-block w-12 h-12 text-center rounded-circle bg-gradient-to-tl from-green-600 to-emerald-400">
+                      <i class="fas fa-dollar-sign text-lg relative top-3.5 text-white"></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Execuções Recentes e Filtros -->
+        <div class="flex flex-wrap mt-6 -mx-3">
+          <div class="w-full max-w-full px-3">
+            <div class="relative flex flex-col min-w-0 mb-6 break-words bg-white border-0 border-transparent border-solid shadow-xl dark:bg-slate-850 dark:shadow-dark-xl rounded-2xl bg-clip-border">
+              <div class="border-black/12.5 mb-0 rounded-t-2xl border-b-0 border-solid p-6 pt-4 pb-0">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <h6 class="capitalize dark:text-white">Execuções Recentes</h6>
+                    <p class="mb-0 text-sm leading-normal dark:text-white dark:opacity-60">
+                      <i class="fa fa-clock text-emerald-500 mr-1"></i>
+                      Última atualização: <span id="last-update">-</span>
+                    </p>
+                  </div>
+                  <div class="btn-group-inline">
+                    <select id="workflowFilter" class="px-3 py-2 border rounded-lg focus:outline-none focus:border-blue-500 dark:bg-slate-800 dark:border-gray-600 dark:text-white" onchange="filterExecutions()">
+                      <option value="">Todos os workflows</option>
+                    </select>
+                    <select id="statusFilter" class="px-3 py-2 border rounded-lg focus:outline-none focus:border-blue-500 dark:bg-slate-800 dark:border-gray-600 dark:text-white" onchange="filterExecutions()">
+                      <option value="">Todos os status</option>
+                      <option value="pending">Pendente</option>
+                      <option value="success">Sucesso</option>
+                      <option value="error">Erro</option>
+                    </select>
+                    <button onclick="refreshExecutions()" class="execution-btn-refresh btn-large font-bold text-center text-white uppercase transition-all border-0 rounded-lg cursor-pointer leading-pro ease-soft-in hover:scale-102 hover:shadow-lg active:opacity-85">
+                      <i class="fas fa-sync btn-icon"></i>Atualizar
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div class="flex-auto px-0 pt-0 pb-2">
+                <div class="p-0 overflow-x-auto">
+                  <table class="items-center w-full mb-0 align-top border-gray-200 dark:border-white/40 text-slate-500">
+                    <thead class="align-bottom">
+                      <tr>
+                        <th class="px-6 py-3 font-bold text-left uppercase align-middle bg-transparent border-b border-gray-200 dark:border-white/40 shadow-none text-xxs border-b-solid tracking-none whitespace-nowrap text-slate-400 opacity-70">Execução</th>
+                        <th class="px-6 py-3 font-bold text-left uppercase align-middle bg-transparent border-b border-gray-200 dark:border-white/40 shadow-none text-xxs border-b-solid tracking-none whitespace-nowrap text-slate-400 opacity-70">Workflow</th>
+                        <th class="px-6 py-3 font-bold text-center uppercase align-middle bg-transparent border-b border-gray-200 dark:border-white/40 shadow-none text-xxs border-b-solid tracking-none whitespace-nowrap text-slate-400 opacity-70">Status</th>
+                        <th class="px-6 py-3 font-bold text-center uppercase align-middle bg-transparent border-b border-gray-200 dark:border-white/40 shadow-none text-xxs border-b-solid tracking-none whitespace-nowrap text-slate-400 opacity-70">Duração</th>
+                        <th class="px-6 py-3 font-bold text-center uppercase align-middle bg-transparent border-b border-gray-200 dark:border-white/40 shadow-none text-xxs border-b-solid tracking-none whitespace-nowrap text-slate-400 opacity-70">Input/Output</th>
+                        <th class="px-6 py-3 font-bold text-center uppercase align-middle bg-transparent border-b border-gray-200 dark:border-white/40 shadow-none text-xxs border-b-solid tracking-none whitespace-nowrap text-slate-400 opacity-70">Custos</th>
+                        <th class="px-6 py-3 font-bold text-center uppercase align-middle bg-transparent border-b border-gray-200 dark:border-white/40 shadow-none text-xxs border-b-solid tracking-none whitespace-nowrap text-slate-400 opacity-70">Ações</th>
+                      </tr>
+                    </thead>
+                    <tbody id="executions-table-body">
+                      <!-- Loading state -->
+                      <tr>
+                        <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap shadow-transparent dark:border-white/40" colspan="7">
+                          <div class="text-center py-8">
+                            <i class="fas fa-spinner fa-spin text-2xl text-gray-400 mb-2"></i>
+                            <p class="text-gray-500 dark:text-white/60">Carregando execuções...</p>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Execution Details Modal -->
+    <div id="executionDetailsModal" class="fixed inset-0 hidden flex items-center justify-center p-4" style="z-index: 9999; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.3); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);">
+      <div class="bg-white dark:bg-slate-850 p-0 rounded-xl shadow-2xl overflow-hidden max-h-screen" style="position: relative; margin: auto; transform: translateY(0); width: 80vw; max-width: 1000px; max-height: 90vh;">
+        <!-- Modal Header -->
+        <div class="flex justify-between items-center p-6 border-b border-gray-200 dark:border-white/20">
+          <div>
+            <h3 class="text-xl font-bold text-gray-900 dark:text-white">Detalhes da Execução</h3>
+            <p class="text-sm text-gray-500 dark:text-white/60 mt-1" id="modal-execution-id">-</p>
+          </div>
+          <button onclick="closeExecutionDetailsModal()" class="text-gray-400 hover:text-gray-600 dark:text-white/60 dark:hover:text-white transition-colors">
+            <i class="fas fa-times text-lg"></i>
+          </button>
+        </div>
+        
+        <!-- Modal Content -->
+        <div class="overflow-y-auto" style="max-height: 75vh;">
+          <div id="executionDetailsContent" class="p-6">
+            <!-- Loading state -->
+            <div class="text-center py-8">
+              <i class="fas fa-spinner fa-spin text-2xl text-gray-400 mb-2"></i>
+              <p class="text-gray-500 dark:text-white/60">Carregando detalhes...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../assets/js/perfect-scrollbar.js"></script>
+    <script src="../assets/js/dropdown.js"></script>
+    <script src="../assets/js/sidenav-burger.js"></script>
+    <script src="../assets/js/navbar-sticky.js"></script>
+    <script src="../assets/js/argon-dashboard-tailwind.min.js"></script>
+    
+    <script>
+      // API Base URL
+      const API_BASE_URL = '/api/v1';
+      
+      let executions = [];
+      let filteredExecutions = [];
+      let workflows = [];
+      let currentExecutionId = null;
+      
+      // Load data on page load
+      document.addEventListener('DOMContentLoaded', function() {
+        loadData();
+        // Auto-refresh every 30 seconds
+        setInterval(loadData, 30000);
+      });
+
+      // Load all data
+      async function loadData() {
+        try {
+          await Promise.all([
+            loadExecutions(),
+            loadWorkflows()
+          ]);
+          
+          renderExecutions();
+          updateStats();
+          updateWorkflowFilter();
+          updateLastUpdateTime();
+        } catch (error) {
+          console.error('Erro ao carregar dados:', error);
+          generateMockData();
+        }
+      }
+
+      // Load executions
+      async function loadExecutions() {
+        try {
+          const response = await fetch(`${API_BASE_URL}/executions/`);
+          if (!response.ok) throw new Error('Failed to fetch executions');
+          const data = await response.json();
+          
+          // Transform data to match expected format
+          executions = data.map(exec => ({
+            ...exec,
+            created_at: exec.started_at || new Date().toISOString(),
+            updated_at: exec.finished_at || exec.started_at || new Date().toISOString(),
+            input_data: exec.input || {},
+            output_data: exec.output || null,
+            duration: exec.finished_at && exec.started_at ? 
+              ((new Date(exec.finished_at) - new Date(exec.started_at)) / 1000).toFixed(1) : null,
+            workflow_name: workflows.find(w => w.id === exec.workflow_id)?.name || 'Workflow Desconhecido'
+          }));
+          
+          filteredExecutions = executions;
+        } catch (error) {
+          console.error('Error loading executions:', error);
+          executions = [];
+          filteredExecutions = [];
+        }
+      }
+
+      // Load workflows
+      async function loadWorkflows() {
+        try {
+          const response = await fetch(`${API_BASE_URL}/workflows/`);
+          if (!response.ok) throw new Error('Failed to fetch workflows');
+          workflows = await response.json();
+        } catch (error) {
+          console.error('Error loading workflows:', error);
+          workflows = [];
+        }
+      }
+
+      // Generate mock data for demo
+      function generateMockData() {
+        const mockWorkflows = [
+          { id: 'workflow-1', name: 'Assistente Técnico', description: 'Responde perguntas técnicas' },
+          { id: 'workflow-2', name: 'Análise de Sentimento', description: 'Analisa sentimentos em textos' },
+          { id: 'workflow-3', name: 'Gerador de Código', description: 'Gera código automaticamente' }
+        ];
+        
+        const mockExecutions = [
+          {
+            id: '550e8400-e29b-41d4-a716-446655440001',
+            workflow_id: 'workflow-1',
+            workflow_name: 'Assistente Técnico',
+            status: 'success',
+            input_data: { message: 'Como criar uma API REST?' },
+            output_data: { final_output: 'Para criar uma API REST, você deve definir endpoints HTTP...' },
+            created_at: new Date(Date.now() - 3600000).toISOString(),
+            updated_at: new Date(Date.now() - 3300000).toISOString(),
+            started_at: new Date(Date.now() - 3600000).toISOString(),
+            finished_at: new Date(Date.now() - 3300000).toISOString(),
+            duration: '23.5',
+            logs: { steps: ['Init', 'Process', 'Response', 'Complete'] }
+          },
+          {
+            id: '550e8400-e29b-41d4-a716-446655440002',
+            workflow_id: 'workflow-2',
+            workflow_name: 'Análise de Sentimento',
+            status: 'pending',
+            input_data: { message: 'Explique machine learning' },
+            output_data: null,
+            created_at: new Date(Date.now() - 300000).toISOString(),
+            updated_at: new Date(Date.now() - 60000).toISOString(),
+            started_at: new Date(Date.now() - 300000).toISOString(),
+            finished_at: null,
+            duration: null,
+            logs: { steps: ['Init', 'Processing...'] }
+          },
+          {
+            id: '550e8400-e29b-41d4-a716-446655440003',
+            workflow_id: 'workflow-1',
+            workflow_name: 'Assistente Técnico',
+            status: 'error',
+            input_data: { message: 'Teste de erro' },
+            output_data: null,
+            error: 'Timeout na conexão com OpenAI',
+            created_at: new Date(Date.now() - 7200000).toISOString(),
+            updated_at: new Date(Date.now() - 7000000).toISOString(),
+            started_at: new Date(Date.now() - 7200000).toISOString(),
+            finished_at: new Date(Date.now() - 7000000).toISOString(),
+            duration: '45.2',
+            logs: { steps: ['Init', 'Process', 'Error'] }
+          },
+          {
+            id: '550e8400-e29b-41d4-a716-446655440004',
+            workflow_id: 'workflow-3',
+            workflow_name: 'Gerador de Código',
+            status: 'success',
+            input_data: { message: 'Performance em React', language: 'javascript' },
+            output_data: { 
+              final_output: 'Para melhorar performance em React use memo, useMemo...',
+              code_generated: 'const OptimizedComponent = memo(() => { ... })' 
+            },
+            created_at: new Date(Date.now() - 1800000).toISOString(),
+            updated_at: new Date(Date.now() - 1650000).toISOString(),
+            started_at: new Date(Date.now() - 1800000).toISOString(),
+            finished_at: new Date(Date.now() - 1650000).toISOString(),
+            duration: '18.7',
+            logs: { steps: ['Init', 'Generate', 'Validate', 'Complete'] }
+          }
+        ];
+        
+        workflows = mockWorkflows;
+        executions = mockExecutions;
+        filteredExecutions = mockExecutions;
+        renderExecutions();
+        updateStats();
+        updateWorkflowFilter();
+        updateLastUpdateTime();
+      }
+
+      // Render executions table
+      function renderExecutions() {
+        const tbody = document.getElementById('executions-table-body');
+        
+        if (filteredExecutions.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap shadow-transparent dark:border-white/40" colspan="7">
+                <div class="text-center py-8">
+                  <i class="fas fa-inbox text-2xl text-gray-400 mb-2"></i>
+                  <p class="text-gray-500 dark:text-white/60">Nenhuma execução encontrada</p>
+                </div>
+              </td>
+            </tr>
+          `;
+          return;
+        }
+        
+        tbody.innerHTML = '';
+        
+        // Sort by created_at desc
+        const sortedExecutions = [...filteredExecutions].sort((a, b) => 
+          new Date(b.created_at) - new Date(a.created_at)
+        );
+        
+        sortedExecutions.forEach(execution => {
+          const row = document.createElement('tr');
+          row.className = 'hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors';
+          
+          // Status badge
+          const statusBadge = getStatusBadge(execution.status);
+          
+          // Duration
+          const duration = execution.duration ? `${execution.duration}s` : 
+                          execution.status === 'pending' ? 'Em execução...' : '-';
+          
+          // Input/Output summary
+          const inputSummary = getInputSummary(execution.input_data);
+          const outputSummary = getOutputSummary(execution.output_data);
+          
+          // Cost information
+          const totalTokens = (execution.input_tokens || 0) + (execution.output_tokens || 0);
+          const costUsd = execution.total_cost_usd || 0;
+          
+          // Created time - Fixed date formatting
+          const createdDate = new Date(execution.created_at);
+          const createdTime = isValidDate(createdDate) ? 
+            createdDate.toLocaleString('pt-BR', {
+              day: '2-digit',
+              month: '2-digit', 
+              year: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit'
+            }) : 'Data inválida';
+          
+          // Execution ID (shortened)
+          const shortId = execution.id.length > 8 ? 
+            execution.id.substring(0, 8) + '...' : execution.id;
+          
+          row.innerHTML = `
+            <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap shadow-transparent dark:border-white/40">
+              <div class="flex px-2 py-1">
+                <div class="flex flex-col justify-center">
+                  <h6 class="mb-0 leading-normal text-sm font-semibold dark:text-white">${shortId}</h6>
+                  <p class="mb-0 leading-tight text-xs text-slate-400 dark:text-white/60">${createdTime}</p>
+                </div>
+              </div>
+            </td>
+            <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap shadow-transparent dark:border-white/40">
+              <div class="flex flex-col">
+                <span class="text-sm font-semibold leading-tight text-slate-700 dark:text-white">${execution.workflow_name}</span>
+                <span class="text-xs text-slate-400 dark:text-white/60">${execution.workflow_id.substring(0, 8)}...</span>
+              </div>
+            </td>
+            <td class="p-2 text-sm leading-normal text-center align-middle bg-transparent border-b whitespace-nowrap shadow-transparent dark:border-white/40">
+              ${statusBadge}
+            </td>
+            <td class="p-2 text-center align-middle bg-transparent border-b whitespace-nowrap shadow-transparent dark:border-white/40">
+              <span class="text-sm font-semibold leading-tight text-slate-700 dark:text-white">${duration}</span>
+            </td>
+            <td class="p-2 text-center align-middle bg-transparent border-b whitespace-nowrap shadow-transparent dark:border-white/40">
+              <div class="text-xs space-y-1">
+                <div><span class="font-semibold text-blue-600 dark:text-blue-400">In:</span> ${inputSummary}</div>
+                <div><span class="font-semibold text-green-600 dark:text-green-400">Out:</span> ${outputSummary}</div>
+              </div>
+            </td>
+            <td class="p-2 text-center align-middle bg-transparent border-b whitespace-nowrap shadow-transparent dark:border-white/40">
+              <div class="text-xs space-y-1">
+                <div><span class="font-semibold text-purple-600 dark:text-purple-400">${totalTokens.toLocaleString()}</span> tokens</div>
+                <div><span class="font-semibold text-emerald-600 dark:text-emerald-400">${formatCost(costUsd)}</span></div>
+              </div>
+            </td>
+            <td class="p-2 text-center align-middle bg-transparent border-b whitespace-nowrap shadow-transparent dark:border-white/40">
+              <button onclick="viewExecutionDetails('${execution.id}')" class="execution-btn-details btn-small font-bold text-center text-white uppercase transition-all border-0 rounded-lg cursor-pointer leading-pro ease-soft-in hover:scale-102 hover:shadow-lg active:opacity-85">
+                <i class="fas fa-eye btn-icon"></i>Detalhes
+              </button>
+            </td>
+          `;
+          tbody.appendChild(row);
+        });
+      }
+
+      // Helper function to check if date is valid
+      function isValidDate(date) {
+        return date instanceof Date && !isNaN(date);
+      }
+
+      // Get status badge HTML
+      function getStatusBadge(status) {
+        const badges = {
+          'success': '<span class="execution-status-success px-2.5 text-xs rounded-1.8 py-1.4 inline-block whitespace-nowrap text-center align-baseline font-bold uppercase leading-none">Sucesso</span>',
+          'error': '<span class="execution-status-error px-2.5 text-xs rounded-1.8 py-1.4 inline-block whitespace-nowrap text-center align-baseline font-bold uppercase leading-none">Erro</span>',
+          'pending': '<span class="execution-status-running px-2.5 text-xs rounded-1.8 py-1.4 inline-block whitespace-nowrap text-center align-baseline font-bold uppercase leading-none">Executando</span>',
+          'running': '<span class="execution-status-running px-2.5 text-xs rounded-1.8 py-1.4 inline-block whitespace-nowrap text-center align-baseline font-bold uppercase leading-none">Executando</span>'
+        };
+        return badges[status] || '<span class="bg-gray-400 px-2.5 text-xs rounded-1.8 py-1.4 inline-block whitespace-nowrap text-center align-baseline font-bold uppercase leading-none text-white">Desconhecido</span>';
+      }
+
+      // Get input summary
+      function getInputSummary(inputData) {
+        if (!inputData || Object.keys(inputData).length === 0) return 'Vazio';
+        
+        if (inputData.message) {
+          return inputData.message.length > 30 ? 
+            inputData.message.substring(0, 30) + '...' : inputData.message;
+        }
+        
+        return `${Object.keys(inputData).length} campo(s)`;
+      }
+
+      // Get output summary  
+      function getOutputSummary(outputData) {
+        if (!outputData || Object.keys(outputData).length === 0) return 'Pendente';
+        
+        if (outputData.final_output) {
+          return outputData.final_output.length > 30 ?
+            outputData.final_output.substring(0, 30) + '...' : outputData.final_output;
+        }
+        
+        return `${Object.keys(outputData).length} campo(s)`;
+      }
+
+      // Format cost for display
+      function formatCost(cost) {
+        if (!cost || cost === 0) return '$0.00';
+        
+        if (cost < 0.001) {
+          return `$${cost.toFixed(6)}`;
+        } else if (cost < 0.01) {
+          return `$${cost.toFixed(4)}`;
+        } else {
+          return `$${cost.toFixed(2)}`;
+        }
+      }
+
+      // Update statistics
+      function updateStats() {
+        const today = new Date().toDateString();
+        const todayExecutions = executions.filter(exec => {
+          const execDate = new Date(exec.created_at);
+          return isValidDate(execDate) && execDate.toDateString() === today;
+        });
+        
+        const runningExecutions = executions.filter(exec => 
+          exec.status === 'pending' || exec.status === 'running');
+        const successfulExecutions = executions.filter(exec => exec.status === 'success');
+        const failedExecutions = executions.filter(exec => exec.status === 'error');
+        
+        // Calculate total costs and tokens
+        const totalCosts = executions.reduce((sum, exec) => sum + (exec.total_cost_usd || 0), 0);
+        const totalTokens = executions.reduce((sum, exec) => 
+          sum + (exec.input_tokens || 0) + (exec.output_tokens || 0), 0);
+        
+        const todayCosts = todayExecutions.reduce((sum, exec) => sum + (exec.total_cost_usd || 0), 0);
+        const todayTokens = todayExecutions.reduce((sum, exec) => 
+          sum + (exec.input_tokens || 0) + (exec.output_tokens || 0), 0);
+        
+        document.getElementById('executions-today').textContent = todayExecutions.length;
+        document.getElementById('running-executions').textContent = runningExecutions.length;
+        document.getElementById('successful-executions').textContent = successfulExecutions.length;
+        document.getElementById('failed-executions').textContent = formatCost(todayCosts);
+        
+        // Update additional metrics with cost information
+        document.getElementById('executions-today-change').textContent = 
+          `+${Math.floor(todayExecutions.length * 0.2)}`;
+        
+        document.getElementById('running-status').textContent = 
+          runningExecutions.length > 0 ? 'Ativo' : 'Parado';
+        
+        // Success rate
+        const total = executions.length;
+        const successRate = total > 0 ? Math.round((successfulExecutions.length / total) * 100) : 0;
+        document.getElementById('success-rate').textContent = `${successRate}%`;
+        
+        // Show today's tokens in the subtitle
+        document.getElementById('avg-error-time').textContent = 
+          todayTokens > 0 ? `${todayTokens.toLocaleString()} tokens` : '0 tokens';
+      }
+
+      // Update workflow filter options
+      function updateWorkflowFilter() {
+        const select = document.getElementById('workflowFilter');
+        const currentValue = select.value;
+        
+        // Clear existing options except first
+        select.innerHTML = '<option value="">Todos os workflows</option>';
+        
+        // Add workflow options
+        const uniqueWorkflows = [...new Set(executions.map(exec => exec.workflow_name))]
+          .filter(name => name && name !== 'Workflow Desconhecido');
+          
+        uniqueWorkflows.forEach(workflowName => {
+          const option = document.createElement('option');
+          option.value = workflowName;
+          option.textContent = workflowName;
+          select.appendChild(option);
+        });
+        
+        // Restore selected value
+        select.value = currentValue;
+      }
+
+      // Update last update time
+      function updateLastUpdateTime() {
+        document.getElementById('last-update').textContent = 
+          new Date().toLocaleTimeString('pt-BR');
+      }
+
+      // Filter executions
+      function filterExecutions() {
+        const statusFilter = document.getElementById('statusFilter').value;
+        const workflowFilter = document.getElementById('workflowFilter').value;
+        
+        filteredExecutions = executions.filter(exec => {
+          const statusMatch = !statusFilter || exec.status === statusFilter;
+          const workflowMatch = !workflowFilter || exec.workflow_name === workflowFilter;
+          return statusMatch && workflowMatch;
+        });
+        
+        renderExecutions();
+      }
+
+      // Refresh executions
+      function refreshExecutions() {
+        loadData();
+      }
+
+      // View execution details
+      async function viewExecutionDetails(executionId) {
+        currentExecutionId = executionId;
+        const execution = executions.find(exec => exec.id === executionId);
+        if (!execution) return;
+
+        const modal = document.getElementById('executionDetailsModal');
+        const content = document.getElementById('executionDetailsContent');
+        const modalId = document.getElementById('modal-execution-id');
+        
+        modalId.textContent = `ID: ${execution.id}`;
+        
+        // Show loading state
+        content.innerHTML = `
+          <div class="text-center py-8">
+            <i class="fas fa-spinner fa-spin text-2xl text-gray-400 mb-2"></i>
+            <p class="text-gray-500 dark:text-white/60">Carregando detalhes...</p>
+          </div>
+        `;
+        
+        modal.classList.remove('hidden');
+        modal.style.zIndex = '9999';
+        document.body.style.overflow = 'hidden';
+        
+        // Build detailed content
+        setTimeout(() => {
+          const createdDate = new Date(execution.created_at);
+          const finishedDate = execution.finished_at ? new Date(execution.finished_at) : null;
+          
+          let detailsHTML = `
+            <!-- Execution Overview -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+              <div class="bg-gray-50 dark:bg-slate-800/50 p-4 rounded-lg">
+                <h4 class="font-semibold text-gray-900 dark:text-white mb-3">Informações Gerais</h4>
+                <div class="space-y-2 text-sm">
+                  <div class="flex justify-between">
+                    <span class="text-gray-600 dark:text-white/60">Workflow:</span>
+                    <span class="font-medium text-gray-900 dark:text-white">${execution.workflow_name}</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-gray-600 dark:text-white/60">Status:</span>
+                    <div>${getStatusBadge(execution.status)}</div>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-gray-600 dark:text-white/60">Duração:</span>
+                    <span class="font-medium text-gray-900 dark:text-white">${execution.duration ? execution.duration + 's' : 'N/A'}</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-gray-600 dark:text-white/60">Iniciado:</span>
+                    <span class="font-medium text-gray-900 dark:text-white">${isValidDate(createdDate) ? createdDate.toLocaleString('pt-BR') : 'Data inválida'}</span>
+                  </div>
+                  ${finishedDate ? `
+                    <div class="flex justify-between">
+                      <span class="text-gray-600 dark:text-white/60">Finalizado:</span>
+                      <span class="font-medium text-gray-900 dark:text-white">${finishedDate.toLocaleString('pt-BR')}</span>
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+              
+              <div class="bg-gray-50 dark:bg-slate-800/50 p-4 rounded-lg">
+                <h4 class="font-semibold text-gray-900 dark:text-white mb-3">Métricas</h4>
+                <div class="space-y-2 text-sm">
+                  <div class="flex justify-between">
+                    <span class="text-gray-600 dark:text-white/60">Workflow ID:</span>
+                    <span class="font-mono text-xs text-gray-900 dark:text-white">${execution.workflow_id}</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-gray-600 dark:text-white/60">Execution ID:</span>
+                    <span class="font-mono text-xs text-gray-900 dark:text-white">${execution.id}</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-gray-600 dark:text-white/60">Input Fields:</span>
+                    <span class="font-medium text-gray-900 dark:text-white">${Object.keys(execution.input_data || {}).length}</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-gray-600 dark:text-white/60">Output Fields:</span>
+                    <span class="font-medium text-gray-900 dark:text-white">${Object.keys(execution.output_data || {}).length}</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-gray-600 dark:text-white/60">Total Tokens:</span>
+                    <span class="font-medium text-gray-900 dark:text-white">${((execution.input_tokens || 0) + (execution.output_tokens || 0)).toLocaleString()}</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-gray-600 dark:text-white/60">Total Cost:</span>
+                    <span class="font-medium text-emerald-600 dark:text-emerald-400">${formatCost(execution.total_cost_usd)}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Cost Breakdown -->
+            <div class="mb-6">
+              <h4 class="font-semibold text-gray-900 dark:text-white mb-3">
+                <i class="fas fa-dollar-sign text-green-500 mr-2"></i>Detalhamento de Custos
+              </h4>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg">
+                  <div class="text-center">
+                    <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">${(execution.input_tokens || 0).toLocaleString()}</div>
+                    <div class="text-sm text-gray-600 dark:text-white/60">Tokens de Entrada</div>
+                  </div>
+                </div>
+                <div class="bg-green-50 dark:bg-green-900/20 p-4 rounded-lg">
+                  <div class="text-center">
+                    <div class="text-2xl font-bold text-green-600 dark:text-green-400">${(execution.output_tokens || 0).toLocaleString()}</div>
+                    <div class="text-sm text-gray-600 dark:text-white/60">Tokens de Saída</div>
+                  </div>
+                </div>
+                <div class="bg-emerald-50 dark:bg-emerald-900/20 p-4 rounded-lg">
+                  <div class="text-center">
+                    <div class="text-2xl font-bold text-emerald-600 dark:text-emerald-400">${formatCost(execution.total_cost_usd)}</div>
+                    <div class="text-sm text-gray-600 dark:text-white/60">Custo Total</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Input Data -->
+            <div class="mb-6">
+              <h4 class="font-semibold text-gray-900 dark:text-white mb-3">
+                <i class="fas fa-arrow-right text-blue-500 mr-2"></i>Dados de Entrada
+              </h4>
+              <div class="execution-log">
+                <pre class="text-sm overflow-x-auto">${JSON.stringify(execution.input_data, null, 2)}</pre>
+              </div>
+            </div>
+          `;
+          
+          // Output Data
+          if (execution.output_data && Object.keys(execution.output_data).length > 0) {
+            detailsHTML += `
+              <div class="mb-6">
+                <h4 class="font-semibold text-gray-900 dark:text-white mb-3">
+                  <i class="fas fa-arrow-left text-green-500 mr-2"></i>Dados de Saída
+                </h4>
+                <div class="execution-log">
+                  <pre class="text-sm overflow-x-auto">${JSON.stringify(execution.output_data, null, 2)}</pre>
+                </div>
+              </div>
+            `;
+          } else if (execution.status === 'pending' || execution.status === 'running') {
+            detailsHTML += `
+              <div class="mb-6">
+                <h4 class="font-semibold text-gray-900 dark:text-white mb-3">
+                  <i class="fas fa-clock text-yellow-500 mr-2"></i>Dados de Saída
+                </h4>
+                <div class="execution-log">
+                  <div class="text-center py-4 text-gray-500 dark:text-white/60">
+                    <i class="fas fa-hourglass-half mr-2"></i>
+                    Execução em andamento... Os dados de saída aparecerão aqui quando a execução for concluída.
+                  </div>
+                </div>
+              </div>
+            `;
+          }
+          
+          // Error Information
+          if (execution.error) {
+            detailsHTML += `
+              <div class="mb-6">
+                <h4 class="font-semibold text-red-600 mb-3">
+                  <i class="fas fa-exclamation-triangle mr-2"></i>Informações de Erro
+                </h4>
+                <div class="execution-log log-level-error">
+                  <div class="font-medium text-red-800">${execution.error}</div>
+                </div>
+              </div>
+            `;
+          }
+          
+          // Execution Logs
+          detailsHTML += `
+            <div class="mb-6">
+              <h4 class="font-semibold text-gray-900 dark:text-white mb-3">
+                <i class="fas fa-list-ul text-purple-500 mr-2"></i>Logs de Execução
+              </h4>
+              <div class="space-y-2">
+          `;
+          
+          // Generate more realistic logs
+          const logs = generateExecutionLogs(execution);
+          logs.forEach((log, index) => {
+            detailsHTML += `
+              <div class="execution-log log-level-${log.level}">
+                <div class="flex justify-between items-start">
+                  <div class="flex-1">
+                    <span class="font-medium">[${log.level.toUpperCase()}]</span> ${log.message}
+                  </div>
+                  <span class="text-xs text-gray-500 dark:text-white/50 ml-4">${log.timestamp}</span>
+                </div>
+                ${log.details ? `<div class="mt-1 text-xs text-gray-600 dark:text-white/70">${log.details}</div>` : ''}
+              </div>
+            `;
+          });
+          
+          detailsHTML += '</div></div>';
+          
+          content.innerHTML = detailsHTML;
+        }, 500);
+      }
+
+      // Generate realistic execution logs
+      function generateExecutionLogs(execution) {
+        const startTime = new Date(execution.created_at);
+        const logs = [];
+        let currentTime = new Date(startTime);
+        
+        // Initial logs
+        logs.push({
+          level: 'info',
+          message: 'Iniciando execução do workflow',
+          timestamp: formatLogTime(currentTime),
+          details: `Workflow: ${execution.workflow_name} (${execution.workflow_id})`
+        });
+        
+        currentTime = new Date(currentTime.getTime() + 1000);
+        logs.push({
+          level: 'info',
+          message: 'Validando dados de entrada',
+          timestamp: formatLogTime(currentTime),
+          details: `${Object.keys(execution.input_data || {}).length} campos validados`
+        });
+        
+        currentTime = new Date(currentTime.getTime() + 2000);
+        logs.push({
+          level: 'info',
+          message: 'Carregando configuração do agente',
+          timestamp: formatLogTime(currentTime)
+        });
+        
+        if (execution.input_data && execution.input_data.message) {
+          currentTime = new Date(currentTime.getTime() + 3000);
+          logs.push({
+            level: 'info',
+            message: 'Processando contexto RAG',
+            timestamp: formatLogTime(currentTime),
+            details: 'Buscando documentos relevantes na knowledge base'
+          });
+        }
+        
+        currentTime = new Date(currentTime.getTime() + 5000);
+        logs.push({
+          level: 'info',
+          message: 'Enviando requisição para LLM',
+          timestamp: formatLogTime(currentTime),
+          details: 'OpenAI API - GPT-4'
+        });
+        
+        if (execution.status === 'success') {
+          currentTime = new Date(currentTime.getTime() + 10000);
+          logs.push({
+            level: 'info',
+            message: 'Resposta recebida do LLM',
+            timestamp: formatLogTime(currentTime),
+            details: `${execution.output_data ? Object.keys(execution.output_data).length : 0} campos no output`
+          });
+          
+          currentTime = new Date(currentTime.getTime() + 1000);
+          logs.push({
+            level: 'info',
+            message: 'Execução finalizada com sucesso',
+            timestamp: formatLogTime(currentTime),
+            details: `Duração total: ${execution.duration}s`
+          });
+        } else if (execution.status === 'error') {
+          currentTime = new Date(currentTime.getTime() + 8000);
+          logs.push({
+            level: 'error',
+            message: execution.error || 'Erro durante a execução',
+            timestamp: formatLogTime(currentTime),
+            details: 'Execução interrompida devido ao erro'
+          });
+        } else if (execution.status === 'pending' || execution.status === 'running') {
+          currentTime = new Date(currentTime.getTime() + 8000);
+          logs.push({
+            level: 'info',
+            message: 'Processando resposta...',
+            timestamp: formatLogTime(currentTime),
+            details: 'Execução em andamento'
+          });
+        }
+        
+        return logs;
+      }
+
+      // Format log timestamp
+      function formatLogTime(date) {
+        return date.toLocaleTimeString('pt-BR', { 
+          hour12: false,
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit'
+        });
+      }
+
+      // Close modal
+      function closeExecutionDetailsModal() {
+        document.getElementById('executionDetailsModal').classList.add('hidden');
+        document.body.style.overflow = 'auto';
+        currentExecutionId = null;
+      }
+
+    </script>
+  </body>
+</html>

@@ -1,0 +1,1544 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="apple-touch-icon" sizes="76x76" href="../assets/img/apple-icon.png" />
+    <link rel="icon" type="image/png" href="../assets/img/favicon.png" />
+    <title>Agentes IA - Agent Factory Platform</title>
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link href="../assets/css/nucleo-icons.css" rel="stylesheet" />
+    <link href="../assets/css/nucleo-svg.css" rel="stylesheet" />
+    <script src="https://unpkg.com/@popperjs/core@2"></script>
+    <link href="../assets/css/argon-dashboard-tailwind.css?v=1.0.1" rel="stylesheet" />
+    
+    <!-- Custom CSS for improved search bar and modals -->
+    <style>
+      @media (max-width: 1200px) {
+        .search-input {
+          width: 300px !important;
+          min-width: 280px !important;
+        }
+      }
+      
+      @media (max-width: 992px) {
+        .header-actions {
+          flex-direction: column;
+          align-items: stretch;
+          gap: 1rem !important;
+        }
+        
+        .header-actions > div:last-child {
+          justify-content: stretch;
+        }
+        
+        .search-bar-container {
+          flex: 1;
+        }
+        
+        .search-input {
+          width: 100% !important;
+          min-width: unset !important;
+        }
+      }
+      
+      @media (max-width: 640px) {
+        .header-actions > div:last-child {
+          flex-direction: column;
+          gap: 1rem;
+        }
+        
+        .search-bar-container {
+          margin-right: 0;
+        }
+      }
+      
+      /* Enhanced search bar styles */
+      .search-input:focus {
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+      }
+      
+      .search-input::placeholder {
+        font-size: 0.875rem;
+      }
+      
+      /* Ensure perfect alignment between search and button */
+      .search-bar-container {
+        height: 48px; /* Match button height exactly */
+        align-items: center;
+      }
+      
+      .search-bar-container input {
+        height: 48px !important; /* Force same height as button */
+        line-height: 1.5 !important;
+        padding-top: 12px !important;
+        padding-bottom: 12px !important;
+      }
+      
+      .search-bar-container span {
+        height: 48px;
+        align-items: center;
+      }
+      
+      /* Additional button styling to match input */
+      .header-actions button {
+        height: 48px !important;
+        padding-top: 12px !important;
+        padding-bottom: 12px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+      }
+      
+      /* Force exact alignment for header actions container */
+      .header-actions > div:last-child {
+        display: flex !important;
+        align-items: center !important;
+      }
+      
+      .header-actions .search-bar-container,
+      .header-actions button {
+        flex-shrink: 0;
+        vertical-align: top;
+      }
+      
+      /* Improved modal width and positioning */
+      .modal-content {
+        width: 600px !important;
+        max-width: calc(100vw - 2rem) !important;
+        margin: 1rem !important;
+        box-sizing: border-box;
+      }
+      
+      @media (max-width: 768px) {
+        .modal-content {
+          width: calc(100vw - 2rem) !important;
+          margin: 1rem !important;
+        }
+      }
+      
+      @media (max-width: 640px) {
+        .modal-content {
+          width: calc(100vw - 1rem) !important;
+          margin: 0.5rem !important;
+        }
+      }
+
+      /* Force button colors to override template CSS */
+      .agent-btn-new {
+        background-color: #3b82f6 !important;
+        color: white !important;
+      }
+      
+      .agent-btn-new:hover {
+        background-color: #2563eb !important;
+        color: white !important;
+      }
+      
+      .agent-btn-test {
+        background-color: #10b981 !important;
+        color: white !important;
+      }
+      
+      .agent-btn-test:hover {
+        background-color: #059669 !important;
+        color: white !important;
+      }
+      
+      .agent-btn-edit {
+        background-color: #3b82f6 !important;
+        color: white !important;
+      }
+      
+      .agent-btn-edit:hover {
+        background-color: #2563eb !important;
+        color: white !important;
+      }
+      
+      .agent-btn-delete {
+        background-color: #ef4444 !important;
+        color: white !important;
+      }
+      
+      .agent-btn-delete:hover {
+        background-color: #dc2626 !important;
+        color: white !important;
+      }
+
+        .agent-status-badge {
+          background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+          color: white !important;
+        }
+        
+        /* Enhanced agent button styling */
+        .agent-btn-test {
+          background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+          color: white !important;
+          border: none !important;
+          box-shadow: 0 4px 8px rgba(16, 185, 129, 0.3) !important;
+        }
+        
+        .agent-btn-test:hover {
+          background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+          color: white !important;
+          box-shadow: 0 6px 12px rgba(16, 185, 129, 0.4) !important;
+          transform: translateY(-1px) !important;
+        }
+        
+        .agent-btn-edit {
+          background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%) !important;
+          color: white !important;
+          border: none !important;
+          box-shadow: 0 4px 8px rgba(59, 130, 246, 0.3) !important;
+        }
+        
+        .agent-btn-edit:hover {
+          background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+          color: white !important;
+          box-shadow: 0 6px 12px rgba(59, 130, 246, 0.4) !important;
+          transform: translateY(-1px) !important;
+        }
+        
+        .agent-btn-delete {
+          background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+          color: white !important;
+          border: none !important;
+          box-shadow: 0 4px 8px rgba(239, 68, 68, 0.3) !important;
+        }
+        
+        .agent-btn-delete:hover {
+          background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%) !important;
+          color: white !important;
+          box-shadow: 0 6px 12px rgba(239, 68, 68, 0.4) !important;
+          transform: translateY(-1px) !important;
+        }
+        
+        /* Enhanced Knowledge Store Selector Styling */
+        .ks-container {
+          background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%) !important;
+          border: 2px solid #e2e8f0 !important;
+          border-radius: 16px !important;
+          padding: 8px !important;
+          box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05) !important;
+        }
+        
+        .ks-item {
+          background: white !important;
+          border: 2px solid #e5e7eb !important;
+          border-radius: 12px !important;
+          padding: 16px !important;
+          margin-bottom: 8px !important;
+          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+          cursor: pointer !important;
+          position: relative !important;
+          overflow: hidden !important;
+        }
+        
+        .ks-item:last-child {
+          margin-bottom: 0 !important;
+        }
+        
+        .ks-item:hover {
+          border-color: #3b82f6 !important;
+          background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%) !important;
+          transform: translateY(-2px) !important;
+          box-shadow: 0 8px 25px rgba(59, 130, 246, 0.15) !important;
+        }
+        
+        .ks-item.selected {
+          border-color: #10b981 !important;
+          background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%) !important;
+          box-shadow: 0 8px 25px rgba(16, 185, 129, 0.2) !important;
+        }
+        
+        .ks-item.selected::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          height: 4px;
+          background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+        }
+        
+        .ks-checkbox {
+          width: 20px !important;
+          height: 20px !important;
+          border: 2px solid #d1d5db !important;
+          border-radius: 6px !important;
+          background: white !important;
+          transition: all 0.2s ease !important;
+          position: relative !important;
+          flex-shrink: 0 !important;
+        }
+        
+        .ks-checkbox:checked {
+          background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+          border-color: #10b981 !important;
+          box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1) !important;
+        }
+        
+        .ks-checkbox:focus {
+          outline: none !important;
+          box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2) !important;
+        }
+        
+        .ks-info {
+          flex: 1 !important;
+          margin-left: 16px !important;
+        }
+        
+        .ks-name {
+          font-size: 15px !important;
+          font-weight: 600 !important;
+          color: #1f2937 !important;
+          line-height: 1.4 !important;
+          margin-bottom: 4px !important;
+        }
+        
+        .ks-description {
+          font-size: 13px !important;
+          color: #6b7280 !important;
+          line-height: 1.4 !important;
+        }
+        
+        .ks-empty {
+          text-align: center !important;
+          padding: 32px 16px !important;
+          color: #9ca3af !important;
+          background: white !important;
+          border: 2px dashed #d1d5db !important;
+          border-radius: 12px !important;
+        }
+        
+        .ks-empty i {
+          font-size: 32px !important;
+          margin-bottom: 12px !important;
+          opacity: 0.5 !important;
+        }
+        
+        .ks-container-label {
+          display: flex !important;
+          align-items: center !important;
+          margin-bottom: 12px !important;
+        }
+        
+        .ks-container-label i {
+          color: #3b82f6 !important;
+          margin-right: 8px !important;
+        }
+        
+        .ks-selected-count {
+          background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%) !important;
+          color: white !important;
+          font-size: 11px !important;
+          font-weight: 600 !important;
+          padding: 4px 8px !important;
+          border-radius: 8px !important;
+          margin-left: auto !important;
+          transition: all 0.3s ease !important;
+          min-width: 90px !important;
+          text-align: center !important;
+        }
+        
+        /* Enhanced animations */
+        @keyframes ksSelectPulse {
+          0% { transform: scale(1); }
+          50% { transform: scale(1.05); }
+          100% { transform: scale(1); }
+        }
+        
+        .ks-item.selected {
+          animation: ksSelectPulse 0.3s ease-out;
+        }
+        
+        .ks-checkbox:checked {
+          animation: ksSelectPulse 0.2s ease-out;
+        }
+        
+        /* Scrollbar styling for Knowledge Store containers */
+        .ks-container::-webkit-scrollbar {
+          width: 6px;
+        }
+        
+        .ks-container::-webkit-scrollbar-track {
+          background: #f1f5f9;
+          border-radius: 3px;
+        }
+        
+        .ks-container::-webkit-scrollbar-thumb {
+          background: #cbd5e1;
+          border-radius: 3px;
+        }
+        
+        .ks-container::-webkit-scrollbar-thumb:hover {
+          background: #94a3b8;
+        }
+
+        /* ===== BUTTON SPACING STANDARDS ===== */
+      /* Standardized button containers */
+      .btn-group-inline {
+        display: flex;
+        gap: 0.5rem; /* 8px - for inline small buttons */
+        align-items: center;
+        justify-content: center; /* Center the buttons in the container */
+      }
+        
+        .btn-group-card {
+          display: flex;
+          gap: 0.5rem; /* 8px - for card action buttons */
+          margin-top: 1rem;
+        }
+        
+        .btn-group-modal {
+          display: flex;
+          justify-content: flex-end;
+          gap: 0.75rem; /* 12px - for modal buttons */
+          padding-top: 1rem;
+          border-top: 1px solid #e5e7eb;
+        }
+        
+        .btn-group-header {
+          display: flex;
+          align-items: center;
+          gap: 1rem; /* 16px - for header buttons with search */
+          flex-wrap: wrap;
+        }
+
+        /* Standardized icon spacing - all icons get consistent mr-2 */
+        .btn-icon {
+          margin-right: 0.5rem !important; /* 8px - standardized icon spacing */
+        }
+
+        /* Button sizing consistency */
+        .btn-small {
+          padding: 0.5rem 0.75rem; /* 8px 12px */
+          font-size: 0.75rem; /* 12px */
+        }
+        
+        .btn-medium {
+          padding: 0.75rem 1rem; /* 12px 16px */
+          font-size: 0.875rem; /* 14px */
+        }
+        
+        .btn-large {
+          padding: 0.75rem 1.5rem; /* 12px 24px */
+          font-size: 0.875rem; /* 14px */
+        }
+        
+      </style>
+  </head>
+
+  <body class="m-0 font-sans text-base antialiased font-normal dark:bg-slate-900 leading-default bg-gray-50 text-slate-500">
+    <div class="absolute w-full bg-blue-500 dark:hidden min-h-75"></div>
+    
+    <!-- Sidebar -->
+    <aside class="fixed inset-y-0 flex-wrap items-center justify-between block w-full p-0 my-4 overflow-y-auto antialiased transition-transform duration-200 -translate-x-full bg-white border-0 shadow-xl dark:shadow-none dark:bg-slate-850 max-w-64 ease-nav-brand z-990 xl:ml-6 rounded-2xl xl:left-0 xl:translate-x-0" aria-expanded="false">
+      <div class="h-19">
+        <i class="absolute top-0 right-0 p-4 opacity-50 cursor-pointer fas fa-times dark:text-white text-slate-400 xl:hidden" sidenav-close></i>
+        <a class="block px-8 py-6 m-0 text-sm whitespace-nowrap dark:text-white text-slate-700" href="./index.html">
+          <i class="fas fa-industry text-2xl text-blue-500 mr-2"></i>
+          <span class="ml-1 font-semibold transition-all duration-200 ease-nav-brand">Agent Factory</span>
+        </a>
+      </div>
+
+      <hr class="h-px mt-0 bg-transparent bg-gradient-to-r from-transparent via-black/40 to-transparent dark:bg-gradient-to-r dark:from-transparent dark:via-white dark:to-transparent" />
+
+      <div class="items-center block w-auto max-h-screen overflow-auto h-sidenav grow basis-full">
+        <ul class="flex flex-col pl-0 mb-0">
+          <li class="mt-0.5 w-full">
+            <a class="py-2.7 text-sm ease-nav-brand my-0 mx-2 flex items-center whitespace-nowrap px-4 transition-colors" href="./index.html">
+              <div class="mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-center stroke-0 text-center xl:p-2.5">
+                <i class="relative top-0 text-sm leading-normal text-blue-500 fas fa-gauge-high"></i>
+              </div>
+              <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Dashboard</span>
+            </a>
+          </li>
+
+          <li class="mt-0.5 w-full">
+            <a class="py-2.7 text-sm ease-nav-brand my-0 mx-2 flex items-center whitespace-nowrap px-4 transition-colors" href="./knowledge-stores.html">
+              <div class="mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-center stroke-0 text-center xl:p-2.5">
+                <i class="relative top-0 text-sm leading-normal text-red-600 fas fa-brain"></i>
+              </div>
+              <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Knowledge Stores</span>
+            </a>
+          </li>
+
+          <li class="mt-0.5 w-full">
+            <a class="py-2.7 text-sm ease-nav-brand my-0 mx-2 flex items-center whitespace-nowrap px-4 transition-colors" href="./prompts.html">
+              <div class="mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-center stroke-0 text-center xl:p-2.5">
+                <i class="relative top-0 text-sm leading-normal text-lime-500 fas fa-file-lines"></i>
+              </div>
+              <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Prompts</span>
+            </a>
+          </li>
+
+          <li class="mt-0.5 w-full">
+            <a class="py-2.7 bg-blue-500/13 dark:text-white dark:opacity-80 text-sm ease-nav-brand my-0 mx-2 flex items-center whitespace-nowrap rounded-lg px-4 font-semibold text-slate-700 transition-colors" href="./agents.html">
+              <div class="mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-center fill-current stroke-0 text-center xl:p-2.5">
+                <i class="relative top-0 text-sm leading-normal text-orange-500 fas fa-robot"></i>
+              </div>
+              <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Agentes IA</span>
+            </a>
+          </li>
+
+          <li class="mt-0.5 w-full">
+            <a class="py-2.7 text-sm ease-nav-brand my-0 mx-2 flex items-center whitespace-nowrap px-4 transition-colors" href="./workflows.html">
+              <div class="mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-center stroke-0 text-center xl:p-2.5">
+                <i class="relative top-0 text-sm leading-normal text-emerald-500 fas fa-sitemap"></i>
+              </div>
+              <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Workflows</span>
+            </a>
+          </li>
+
+          <li class="mt-0.5 w-full">
+            <a class="py-2.7 text-sm ease-nav-brand my-0 mx-2 flex items-center whitespace-nowrap px-4 transition-colors" href="./executions.html">
+              <div class="mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-center stroke-0 text-center xl:p-2.5">
+                <i class="relative top-0 text-sm leading-normal text-cyan-500 fas fa-play-circle"></i>
+              </div>
+              <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Execuções</span>
+            </a>
+          </li>
+
+        </ul>
+      </div>
+    </aside>
+    
+    <!-- Main content -->
+    <main class="relative h-full max-h-screen transition-all duration-200 ease-in-out xl:ml-68 rounded-xl">
+      <!-- Navbar -->
+      <nav class="relative flex flex-wrap items-center justify-between px-0 py-2 mx-6 transition-all shadow-none duration-250 ease-soft-in rounded-2xl lg:flex-nowrap lg:justify-start" navbar-main navbar-scroll="true">
+        <div class="flex items-center justify-between w-full px-4 py-1 mx-auto flex-wrap-inherit">
+          <nav>
+            <ol class="flex flex-wrap pt-1 mr-12 bg-transparent rounded-lg sm:mr-16">
+              <li class="leading-normal text-sm">
+                <a class="text-white opacity-50" href="javascript:;">Pages</a>
+              </li>
+              <li class="text-sm pl-2 capitalize leading-normal text-white before:float-left before:pr-2 before:text-white before:content-['/']" aria-current="page">Agentes IA</li>
+            </ol>
+            <h6 class="mb-0 font-bold text-white capitalize">Gerenciamento de Agentes</h6>
+          </nav>
+
+          <div class="flex items-center mt-2 grow sm:mt-0 sm:mr-6 md:mr-0 lg:flex lg:basis-auto">
+            <!-- Search moved to below, next to New Agent button -->
+          </div>
+        </div>
+      </nav>
+
+      <!-- Page content -->
+      <div class="w-full px-6 py-6 mx-auto">
+        <!-- Agents management -->
+        <div class="flex flex-wrap -mx-3">
+          <div class="w-full max-w-full px-3">
+            <div class="relative flex flex-col min-w-0 mb-6 break-words bg-white border-0 border-transparent border-solid shadow-soft-xl rounded-2xl bg-clip-border">
+              <div class="p-6 pb-0 mb-0 bg-white border-b-0 border-b-solid rounded-t-2xl border-b-transparent">
+                <div class="flex items-center justify-between flex-wrap gap-4 header-actions">
+                  <div class="flex items-center">
+                    <h6 class="text-lg font-semibold text-slate-700">Agentes IA</h6>
+                  </div>
+                  
+                  <div class="btn-group-header">
+                    <!-- Search Bar -->
+                    <div class="relative flex items-center min-w-0 search-bar-container">
+                      <span class="absolute left-0 z-10 flex items-center justify-center w-10 h-full text-slate-400 bg-transparent pointer-events-none">
+                        <i class="fas fa-search text-sm"></i>
+                      </span>
+                      <input 
+                        type="text" 
+                        class="search-input pl-12 pr-4 w-96 min-w-80 max-w-full text-sm border border-gray-300 rounded-lg bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 placeholder:text-gray-400 hover:border-gray-400" 
+                        placeholder="Buscar agentes..." 
+                      />
+                    </div>
+                    
+                    <button class="agent-btn-new btn-large font-bold text-center text-white uppercase transition-all border-0 rounded-lg cursor-pointer hover:scale-102 hover:shadow-lg active:opacity-85 shadow-md whitespace-nowrap" onclick="openCreateAgentModal()">
+                      <i class="fas fa-plus btn-icon"></i>Novo Agente
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div class="flex-auto px-0 pt-0 pb-2">
+                <div class="p-0 overflow-x-auto">
+                  <table class="items-center w-full mb-0 align-top border-gray-200 text-slate-500">
+                    <thead class="align-bottom">
+                      <tr>
+                        <th class="px-6 py-3 font-bold text-left uppercase align-middle bg-transparent border-b border-gray-200 shadow-none text-xxs border-b-solid tracking-none whitespace-nowrap text-slate-400 opacity-70">Agente</th>
+                        <th class="px-6 py-3 pl-2 font-bold text-left uppercase align-middle bg-transparent border-b border-gray-200 shadow-none text-xxs border-b-solid tracking-none whitespace-nowrap text-slate-400 opacity-70">Modelo</th>
+                        <th class="px-6 py-3 font-bold text-center uppercase align-middle bg-transparent border-b border-gray-200 shadow-none text-xxs border-b-solid tracking-none whitespace-nowrap text-slate-400 opacity-70">Status</th>
+                        <th class="px-6 py-3 font-bold text-center uppercase align-middle bg-transparent border-b border-gray-200 shadow-none text-xxs border-b-solid tracking-none whitespace-nowrap text-slate-400 opacity-70">Temperatura</th>
+                        <th class="px-6 py-3 font-bold text-center uppercase align-middle bg-transparent border-b border-gray-200 shadow-none text-xxs border-b-solid tracking-none whitespace-nowrap text-slate-400 opacity-70">Knowledge Stores</th>
+                        <th class="px-6 py-3 font-bold text-center uppercase align-middle bg-transparent border-b border-gray-200 shadow-none text-xxs border-b-solid tracking-none whitespace-nowrap text-slate-400 opacity-70 w-48">Ações</th>
+                      </tr>
+                    </thead>
+                    <tbody id="agents-table-body">
+                      <!-- Agents will be loaded here -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Create Agent Modal -->
+    <div id="createAgentModal" class="fixed inset-0 hidden flex items-center justify-center p-4 sm:p-6" style="z-index: 9999; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.3); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);">
+      <div class="modal-content bg-white p-6 sm:p-8 rounded-xl shadow-2xl max-h-[90vh] overflow-y-auto" style="position: relative; margin: 1rem; transform: translateY(0); max-width: calc(100vw - 2rem);">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-lg font-bold">Criar Novo Agente</h3>
+          <button onclick="closeCreateAgentModal()" class="text-gray-500 hover:text-gray-700">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        
+        <form id="createAgentForm">
+          <div class="mb-6">
+            <label class="block text-sm font-semibold mb-3 text-gray-700">Nome do Agente</label>
+            <input type="text" id="agentName" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200" required>
+          </div>
+          
+          <div class="mb-6">
+            <label class="block text-sm font-semibold mb-3 text-gray-700">Descrição</label>
+            <textarea id="agentDescription" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 resize-vertical" rows="3" placeholder="Descreva brevemente a função deste agente..."></textarea>
+          </div>
+          
+          <div class="mb-6">
+            <label class="block text-sm font-semibold mb-3 text-gray-700">Modelo</label>
+            <select id="agentModel" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200" required>
+              <option value="gpt-3.5-turbo">GPT-3.5 Turbo</option>
+              <option value="gpt-4">GPT-4</option>
+              <option value="gpt-4-turbo">GPT-4 Turbo</option>
+              <option value="gpt-4o">GPT-4o</option>
+              <option value="gpt-4o-mini">GPT-4o Mini</option>
+              <option value="gpt-4.1">GPT-4.1</option>
+              <option value="gpt-4.1-mini">GPT-4.1 Mini</option>
+              <option value="gpt-4.1-nano">GPT-4.1 Nano</option>
+            </select>
+          </div>
+          
+          <div class="mb-6">
+            <label class="block text-sm font-semibold mb-3 text-gray-700">Temperatura</label>
+            <input type="number" id="agentTemperature" min="0" max="2" step="0.1" value="0.7" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200" required>
+            <p class="text-xs text-gray-500 mt-1">Controla a criatividade das respostas (0 = determinístico, 2 = muito criativo)</p>
+          </div>
+          
+          <div class="mb-6">
+            <label class="block text-sm font-semibold mb-3 text-gray-700">Prompt</label>
+            <select id="agentPrompt" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200" required>
+              <!-- Prompts will be loaded here -->
+            </select>
+          </div>
+
+          <div class="mb-8">
+            <div class="ks-container-label">
+              <i class="fas fa-brain"></i>
+              <label class="block text-sm font-semibold text-gray-700 flex-1">Knowledge Stores</label>
+              <span id="ksSelectedCount" class="ks-selected-count">0 selecionados</span>
+            </div>
+            <div id="knowledgeStoresContainer" class="ks-container max-h-48 overflow-y-auto">
+              <!-- Knowledge stores will be loaded here -->
+            </div>
+            <p class="text-xs text-gray-500 mt-3">
+              <i class="fas fa-info-circle mr-1"></i>
+              Selecione os Knowledge Stores que este agente pode utilizar para busca de conhecimento (RAG)
+            </p>
+          </div>
+          
+          <div class="btn-group-modal">
+            <button type="button" onclick="closeCreateAgentModal()" class="btn-large text-gray-600 bg-gray-200 rounded-lg hover:bg-gray-300 transition-colors duration-200 font-medium">Cancelar</button>
+            <button type="submit" class="btn-large text-white bg-blue-500 rounded-lg hover:bg-blue-600 transition-colors duration-200 font-medium shadow-md" style="background-color: #3b82f6 !important; color: white !important;">
+              <i class="fas fa-plus btn-icon"></i>Criar Agente
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Test Agent Modal -->
+    <div id="testAgentModal" class="fixed inset-0 hidden flex items-center justify-center p-4 sm:p-6" style="z-index: 9999; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.3); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);">
+      <div class="modal-content bg-white p-6 sm:p-8 rounded-xl shadow-2xl max-h-[90vh] overflow-y-auto" style="position: relative; margin: 1rem; transform: translateY(0); max-width: calc(100vw - 2rem);">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-lg font-bold">Testar Agente</h3>
+          <button onclick="closeTestAgentModal()" class="text-gray-500 hover:text-gray-700">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        
+        <form id="testAgentForm">
+          <div class="mb-6">
+            <label class="block text-sm font-semibold mb-3 text-gray-700">Mensagem de Teste</label>
+            <textarea id="testMessage" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200 resize-vertical" rows="4" placeholder="Digite sua mensagem para testar o agente..." required></textarea>
+          </div>
+          
+          <div class="mb-6">
+            <button type="submit" class="w-full px-6 py-3 text-white bg-green-500 rounded-lg hover:bg-green-600 transition-colors duration-200 font-medium shadow-md" style="background-color: #10b981 !important; color: white !important;">
+              <i class="fas fa-play mr-2"></i> Testar Agente
+            </button>
+          </div>
+          
+          <div id="testResult" class="hidden">
+            <div class="border-t border-gray-200 pt-6">
+              <label class="block text-sm font-semibold mb-3 text-gray-700">Resultado do Teste</label>
+              <div class="p-4 bg-gray-50 rounded-lg border border-gray-200">
+                <div id="testResponse" class="text-sm text-gray-800 whitespace-pre-wrap leading-relaxed mb-3"></div>
+                <div class="flex flex-wrap gap-4 text-xs text-gray-500 pt-3 border-t border-gray-300">
+                  <span id="testModel" class="font-medium"></span>
+                  <span id="testTemperature" class="font-medium"></span>
+                  <span id="testContextUsed" class="font-medium"></span>
+                  <span id="testStatus" class="font-medium"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Edit Agent Modal -->
+    <div id="editAgentModal" class="fixed inset-0 hidden flex items-center justify-center p-4 sm:p-6" style="z-index: 9999; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.3); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);">
+      <div class="modal-content bg-white p-6 sm:p-8 rounded-xl shadow-2xl max-h-[90vh] overflow-y-auto" style="position: relative; margin: 1rem; transform: translateY(0); max-width: calc(100vw - 2rem);">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-lg font-bold">Editar Agente</h3>
+          <button onclick="closeEditAgentModal()" class="text-gray-500 hover:text-gray-700">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        
+        <form id="editAgentForm">
+          <input type="hidden" id="editAgentId" value="">
+          
+          <div class="mb-6">
+            <label class="block text-sm font-semibold mb-3 text-gray-700">Nome do Agente</label>
+            <input type="text" id="editAgentName" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200" required>
+          </div>
+          
+          <div class="mb-6">
+            <label class="block text-sm font-semibold mb-3 text-gray-700">Descrição</label>
+            <textarea id="editAgentDescription" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 resize-vertical" rows="3" placeholder="Descreva brevemente a função deste agente..."></textarea>
+          </div>
+          
+          <div class="mb-6">
+            <label class="block text-sm font-semibold mb-3 text-gray-700">Modelo</label>
+            <select id="editAgentModel" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200" required>
+              <option value="gpt-3.5-turbo">GPT-3.5 Turbo</option>
+              <option value="gpt-4">GPT-4</option>
+              <option value="gpt-4-turbo">GPT-4 Turbo</option>
+              <option value="gpt-4o">GPT-4o</option>
+              <option value="gpt-4o-mini">GPT-4o Mini</option>
+              <option value="gpt-4.1">GPT-4.1</option>
+              <option value="gpt-4.1-mini">GPT-4.1 Mini</option>
+              <option value="gpt-4.1-nano">GPT-4.1 Nano</option>
+            </select>
+          </div>
+          
+          <div class="mb-6">
+            <label class="block text-sm font-semibold mb-3 text-gray-700">Temperatura</label>
+            <input type="number" id="editAgentTemperature" min="0" max="2" step="0.1" value="0.7" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200" required>
+            <p class="text-xs text-gray-500 mt-1">Controla a criatividade das respostas (0 = determinístico, 2 = muito criativo)</p>
+          </div>
+          
+          <div class="mb-6">
+            <label class="block text-sm font-semibold mb-3 text-gray-700">Prompt</label>
+            <select id="editAgentPrompt" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200" required>
+              <!-- Prompts will be loaded here -->
+            </select>
+          </div>
+
+          <div class="mb-8">
+            <div class="ks-container-label">
+              <i class="fas fa-brain"></i>
+              <label class="block text-sm font-semibold text-gray-700 flex-1">Knowledge Stores</label>
+              <span id="editKsSelectedCount" class="ks-selected-count">0 selecionados</span>
+            </div>
+            <div id="editKnowledgeStoresContainer" class="ks-container max-h-48 overflow-y-auto">
+              <!-- Knowledge stores will be loaded here -->
+            </div>
+            <p class="text-xs text-gray-500 mt-3">
+              <i class="fas fa-info-circle mr-1"></i>
+              Selecione os Knowledge Stores que este agente pode utilizar para busca de conhecimento (RAG)
+            </p>
+          </div>
+          
+          <div class="btn-group-modal">
+            <button type="button" onclick="closeEditAgentModal()" class="btn-large text-gray-600 bg-gray-200 rounded-lg hover:bg-gray-300 transition-colors duration-200 font-medium">Cancelar</button>
+            <button type="submit" class="btn-large text-white bg-blue-500 rounded-lg hover:bg-blue-600 transition-colors duration-200 font-medium shadow-md" style="background-color: #3b82f6 !important; color: white !important;">
+              <i class="fas fa-save btn-icon"></i>Salvar Alterações
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../assets/js/perfect-scrollbar.js"></script>
+    <script src="../assets/js/dropdown.js"></script>
+    <script src="../assets/js/sidenav-burger.js"></script>
+    <script src="../assets/js/navbar-sticky.js"></script>
+    <script src="../assets/js/argon-dashboard-tailwind.min.js"></script>
+    
+    <script>
+      // API Base URL
+      const API_BASE_URL = '/api/v1';
+      
+      let currentTestAgentId = null;
+      
+      // Load agents on page load
+      document.addEventListener('DOMContentLoaded', function() {
+        console.log('Agents page loaded, API base URL:', API_BASE_URL);
+        loadAgents();
+        loadPrompts();
+        loadKnowledgeStores();
+        
+        // Add debug info
+        console.log('DOM elements check:');
+        const createModal = document.getElementById('createAgentModal');
+        const testModal = document.getElementById('testAgentModal');
+        const tableBody = document.getElementById('agents-table-body');
+        const newAgentBtn = document.querySelector('button[onclick="openCreateAgentModal()"]');
+        
+        console.log('- Create Agent Modal:', createModal ? 'Found' : 'Not found');
+        console.log('- Test Agent Modal:', testModal ? 'Found' : 'Not found');
+        console.log('- Agents table body:', tableBody ? 'Found' : 'Not found');
+        console.log('- New Agent Button:', newAgentBtn ? 'Found' : 'Not found');
+        
+        if (createModal) {
+          console.log('- Create modal z-index:', window.getComputedStyle(createModal).zIndex);
+        }
+        if (testModal) {
+          console.log('- Test modal z-index:', window.getComputedStyle(testModal).zIndex);
+        }
+        
+        // Modal functionality is ready
+        
+        // Check for backdrop-filter support and add fallback
+        function checkBackdropSupport() {
+          const testEl = document.createElement('div');
+          testEl.style.backdropFilter = 'blur(1px)';
+          const supported = testEl.style.backdropFilter !== '';
+          console.log('Backdrop-filter supported:', supported);
+          
+          if (!supported) {
+            // Fallback for browsers that don't support backdrop-filter
+            const modals = document.querySelectorAll('#createAgentModal, #testAgentModal');
+            modals.forEach(modal => {
+              modal.style.background = 'rgba(0, 0, 0, 0.6)';
+            });
+          }
+        }
+        checkBackdropSupport();
+        
+        // Add event listeners for modal overlay clicks and escape key
+        document.addEventListener('keydown', function(e) {
+          if (e.key === 'Escape') {
+            const createModal = document.getElementById('createAgentModal');
+            const testModal = document.getElementById('testAgentModal');
+            const editModal = document.getElementById('editAgentModal');
+            
+            if (createModal && !createModal.classList.contains('hidden')) {
+              closeCreateAgentModal();
+            }
+            if (testModal && !testModal.classList.contains('hidden')) {
+              closeTestAgentModal();
+            }
+            if (editModal && !editModal.classList.contains('hidden')) {
+              closeEditAgentModal();
+            }
+          }
+        });
+        
+        // Close modal when clicking on overlay
+        document.getElementById('createAgentModal')?.addEventListener('click', function(e) {
+          if (e.target === this) {
+            closeCreateAgentModal();
+          }
+        });
+        
+        document.getElementById('testAgentModal')?.addEventListener('click', function(e) {
+          if (e.target === this) {
+            closeTestAgentModal();
+          }
+        });
+        
+        document.getElementById('editAgentModal')?.addEventListener('click', function(e) {
+          if (e.target === this) {
+            closeEditAgentModal();
+          }
+        });
+      });
+
+      // Load agents
+      async function loadAgents() {
+        try {
+          console.log('Loading agents from:', `${API_BASE_URL}/agents/`);
+          const response = await fetch(`${API_BASE_URL}/agents/`);
+          
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+          }
+          
+          const agents = await response.json();
+          console.log('Loaded agents:', agents.length, 'agents');
+          
+          const tbody = document.getElementById('agents-table-body');
+          if (!tbody) {
+            console.error('Table body element not found');
+            return;
+          }
+          
+          tbody.innerHTML = '';
+          
+          if (agents.length === 0) {
+            tbody.innerHTML = `
+              <tr>
+                <td colspan="6" class="p-4 text-center text-gray-500">
+                  <i class="fas fa-robot text-2xl mb-2 opacity-50"></i>
+                  <p>Nenhum agente encontrado. <a href="#" onclick="openCreateAgentModal()" class="text-blue-500 underline">Criar o primeiro agente</a></p>
+                </td>
+              </tr>
+            `;
+            return;
+          }
+          
+          agents.forEach(agent => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+              <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap shadow-transparent">
+                <div class="flex px-2 py-1">
+                  <div>
+                    <img src="../assets/img/small-logos/logo-webdev.svg" class="inline-flex items-center justify-center mr-4 text-white transition-all duration-200 ease-soft-in-out text-sm h-9 w-9 rounded-xl" alt="webdev" onerror="this.style.display='none'" />
+                  </div>
+                  <div class="flex flex-col justify-center">
+                    <h6 class="mb-0 leading-normal text-sm font-semibold">${agent.name}</h6>
+                    <p class="mb-0 leading-tight text-xs text-slate-400">${agent.description || 'Sem descrição'}</p>
+                  </div>
+                </div>
+              </td>
+              <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap shadow-transparent">
+                <span class="text-xs font-semibold leading-tight text-slate-400">${agent.model}</span>
+              </td>
+              <td class="p-2 text-sm leading-normal text-center align-middle bg-transparent border-b whitespace-nowrap shadow-transparent">
+                <span class="agent-status-badge px-2.5 text-xs rounded-1.8 py-1.4 inline-block whitespace-nowrap text-center align-baseline font-bold uppercase leading-none">Ativo</span>
+              </td>
+              <td class="p-2 text-center align-middle bg-transparent border-b whitespace-nowrap shadow-transparent">
+                <span class="text-xs font-semibold leading-tight text-slate-400">${agent.temperature}</span>
+              </td>
+              <td class="p-2 text-center align-middle bg-transparent border-b whitespace-nowrap shadow-transparent">
+                <span class="text-xs font-semibold leading-tight text-slate-400">${(agent.rag_knowledge_stores || []).length}</span>
+              </td>
+              <td class="p-2 text-center align-middle bg-transparent border-b whitespace-nowrap shadow-transparent">
+                <div class="btn-group-inline">
+                  <button onclick="testAgent('${agent.id}')" class="agent-btn-test btn-small font-bold text-center text-white uppercase transition-all border-0 rounded-lg cursor-pointer leading-pro ease-soft-in hover:scale-102 active:opacity-85" title="Testar este agente">
+                    <i class="fas fa-play btn-icon"></i>Testar
+                  </button>
+                  <button onclick="editAgent('${agent.id}')" class="agent-btn-edit btn-small font-bold text-center text-white uppercase transition-all border-0 rounded-lg cursor-pointer leading-pro ease-soft-in hover:scale-102 active:opacity-85" title="Editar este agente">
+                    <i class="fas fa-edit btn-icon"></i>Editar
+                  </button>
+                  <button onclick="deleteAgent('${agent.id}')" class="agent-btn-delete btn-small font-bold text-center text-white uppercase transition-all border-0 rounded-lg cursor-pointer leading-pro ease-soft-in hover:scale-102 active:opacity-85" title="Excluir este agente">
+                    <i class="fas fa-trash btn-icon"></i>Excluir
+                  </button>
+                </div>
+              </td>
+            `;
+            tbody.appendChild(row);
+          });
+        } catch (error) {
+          console.error('Erro ao carregar agentes:', error);
+          const tbody = document.getElementById('agents-table-body');
+          if (tbody) {
+            tbody.innerHTML = `
+              <tr>
+                <td colspan="6" class="p-4 text-center text-red-500">
+                  <i class="fas fa-exclamation-triangle text-2xl mb-2"></i>
+                  <p>Erro ao carregar agentes: ${error.message}</p>
+                  <button onclick="loadAgents()" class="mt-2 px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600">Tentar Novamente</button>
+                </td>
+              </tr>
+            `;
+          }
+        }
+      }
+
+      // Load prompts for dropdown
+      async function loadPrompts() {
+        try {
+          const response = await fetch(`${API_BASE_URL}/prompts/`);
+          const prompts = await response.json();
+          
+          const select = document.getElementById('agentPrompt');
+          const editSelect = document.getElementById('editAgentPrompt');
+          
+          const promptOptions = '<option value="">Selecione um prompt</option>' +
+            prompts.map(prompt => `<option value="${prompt.id}">${prompt.name} (v${prompt.version})</option>`).join('');
+          
+          if (select) select.innerHTML = promptOptions;
+          if (editSelect) editSelect.innerHTML = promptOptions;
+        } catch (error) {
+          console.error('Erro ao carregar prompts:', error);
+        }
+      }
+
+      // Load knowledge stores
+      async function loadKnowledgeStores() {
+        try {
+          const response = await fetch(`${API_BASE_URL}/knowledge-stores/`);
+          const knowledgeStores = await response.json();
+          
+          console.log('Loaded knowledge stores:', knowledgeStores.length, 'stores');
+          
+          // Load for create modal
+          const createContainer = document.getElementById('knowledgeStoresContainer');
+          if (createContainer) {
+            renderKnowledgeStoreCheckboxes(createContainer, knowledgeStores, []);
+          }
+          
+          // Load for edit modal 
+          const editContainer = document.getElementById('editKnowledgeStoresContainer');
+          if (editContainer) {
+            renderKnowledgeStoreCheckboxes(editContainer, knowledgeStores, []);
+          }
+          
+        } catch (error) {
+          console.error('Erro ao carregar knowledge stores:', error);
+        }
+      }
+
+      // Render knowledge store checkboxes
+      function renderKnowledgeStoreCheckboxes(container, knowledgeStores, selectedIds = []) {
+        if (knowledgeStores.length === 0) {
+          container.innerHTML = `
+            <div class="ks-empty">
+              <i class="fas fa-brain"></i>
+              <p>Nenhum Knowledge Store disponível</p>
+              <p class="text-xs mt-2">Crie Knowledge Stores primeiro para vinculá-los aos agentes</p>
+            </div>
+          `;
+          return;
+        }
+        
+        container.innerHTML = knowledgeStores.map(ks => {
+          const isSelected = selectedIds.includes(ks.id);
+          return `
+            <label class="ks-item ${isSelected ? 'selected' : ''} flex items-center cursor-pointer">
+              <input type="checkbox" 
+                     value="${ks.id}" 
+                     ${isSelected ? 'checked' : ''}
+                     class="ks-checkbox"
+                     onchange="updateKnowledgeStoreSelection(this)">
+              <div class="ks-info">
+                <div class="ks-name">${ks.name}</div>
+                ${ks.description ? `<div class="ks-description">${ks.description}</div>` : ''}
+              </div>
+            </label>
+          `;
+        }).join('');
+        
+        // Update counter
+        updateKnowledgeStoreCounter(container);
+      }
+
+      // Update knowledge store selection visual feedback
+      function updateKnowledgeStoreSelection(checkbox) {
+        const label = checkbox.closest('.ks-item');
+        if (checkbox.checked) {
+          label.classList.add('selected');
+        } else {
+          label.classList.remove('selected');
+        }
+        
+        // Update counter
+        const container = checkbox.closest('.ks-container');
+        updateKnowledgeStoreCounter(container);
+      }
+
+      // Update knowledge store counter
+      function updateKnowledgeStoreCounter(container) {
+        const checkboxes = container.querySelectorAll('.ks-checkbox:checked');
+        const count = checkboxes.length;
+        
+        // Determine which counter to update based on container ID
+        let counterId;
+        if (container.id === 'knowledgeStoresContainer') {
+          counterId = 'ksSelectedCount';
+        } else if (container.id === 'editKnowledgeStoresContainer') {
+          counterId = 'editKsSelectedCount';
+        }
+        
+        if (counterId) {
+          const counter = document.getElementById(counterId);
+          if (counter) {
+            counter.textContent = `${count} selecionado${count !== 1 ? 's' : ''}`;
+            
+            // Update counter color based on count
+            if (count > 0) {
+              counter.style.background = 'linear-gradient(135deg, #10b981 0%, #059669 100%)';
+            } else {
+              counter.style.background = 'linear-gradient(135deg, #6b7280 0%, #4b5563 100%)';
+            }
+          }
+        }
+      }
+
+      // Get selected knowledge store IDs
+      function getSelectedKnowledgeStoreIds(container) {
+        const checkboxes = container.querySelectorAll('.ks-checkbox:checked');
+        return Array.from(checkboxes).map(cb => cb.value);
+      }
+
+
+      // Modal functions
+      function openCreateAgentModal() {
+        console.log('Opening create agent modal...');
+        const modal = document.getElementById('createAgentModal');
+        if (modal) {
+          // Ensure modal has proper z-index
+          modal.style.zIndex = '9999';
+          
+          modal.classList.remove('hidden');
+          
+          // Prevent body scroll when modal is open
+          document.body.style.overflow = 'hidden';
+          
+          console.log('Create agent modal opened successfully');
+          
+          // Focus on first input field
+          setTimeout(() => {
+            const firstInput = modal.querySelector('input, textarea, select');
+            if (firstInput) {
+              firstInput.focus();
+            }
+          }, 100);
+        } else {
+          console.error('Create agent modal element not found');
+        }
+      }
+
+      function closeCreateAgentModal() {
+        console.log('Closing create agent modal...');
+        const modal = document.getElementById('createAgentModal');
+        const form = document.getElementById('createAgentForm');
+        if (modal) {
+          modal.classList.add('hidden');
+        }
+        if (form) {
+          form.reset();
+        }
+        
+        // Restore body scroll
+        document.body.style.overflow = '';
+      }
+
+      function openTestAgentModal() {
+        console.log('Opening test agent modal for agent ID:', currentTestAgentId);
+        const modal = document.getElementById('testAgentModal');
+        if (modal) {
+          // Ensure modal has proper z-index
+          modal.style.zIndex = '9999';
+          
+          modal.classList.remove('hidden');
+          
+          // Prevent body scroll when modal is open
+          document.body.style.overflow = 'hidden';
+          
+          console.log('Test agent modal opened successfully');
+          
+          // Focus on the message input
+          setTimeout(() => {
+            const messageInput = document.getElementById('testMessage');
+            if (messageInput) {
+              messageInput.focus();
+            }
+          }, 100);
+        } else {
+          console.error('Test agent modal element not found');
+        }
+      }
+
+      function closeTestAgentModal() {
+        console.log('Closing test agent modal...');
+        const modal = document.getElementById('testAgentModal');
+        const form = document.getElementById('testAgentForm');
+        const result = document.getElementById('testResult');
+        
+        if (modal) {
+          modal.classList.add('hidden');
+        }
+        if (form) {
+          form.reset();
+        }
+        if (result) {
+          result.classList.add('hidden');
+        }
+        
+        // Restore body scroll
+        document.body.style.overflow = '';
+        
+        // Reset the current test agent ID
+        currentTestAgentId = null;
+      }
+
+      function openEditAgentModal() {
+        console.log('Opening edit agent modal...');
+        const modal = document.getElementById('editAgentModal');
+        if (modal) {
+          // Ensure modal has proper z-index
+          modal.style.zIndex = '9999';
+          
+          modal.classList.remove('hidden');
+          
+          // Prevent body scroll when modal is open
+          document.body.style.overflow = 'hidden';
+          
+          console.log('Edit agent modal opened successfully');
+          
+          // Focus on first input field
+          setTimeout(() => {
+            const firstInput = modal.querySelector('input, textarea, select');
+            if (firstInput) {
+              firstInput.focus();
+            }
+          }, 100);
+        } else {
+          console.error('Edit agent modal element not found');
+        }
+      }
+
+      function closeEditAgentModal() {
+        console.log('Closing edit agent modal...');
+        const modal = document.getElementById('editAgentModal');
+        const form = document.getElementById('editAgentForm');
+        if (modal) {
+          modal.classList.add('hidden');
+        }
+        if (form) {
+          form.reset();
+        }
+        
+        // Restore body scroll
+        document.body.style.overflow = '';
+      }
+
+      // Create agent
+      document.getElementById('createAgentForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const nameInput = document.getElementById('agentName');
+        const descriptionInput = document.getElementById('agentDescription'); 
+        const modelInput = document.getElementById('agentModel');
+        const temperatureInput = document.getElementById('agentTemperature');
+        const promptInput = document.getElementById('agentPrompt');
+        
+        // Basic validation
+        if (!nameInput.value.trim()) {
+          alert('Nome do agente é obrigatório');
+          nameInput.focus();
+          return;
+        }
+        
+        if (!promptInput.value) {
+          alert('Selecione um prompt para o agente');
+          promptInput.focus();
+          return;
+        }
+        
+        // Get selected knowledge stores
+        const knowledgeStoreContainer = document.getElementById('knowledgeStoresContainer');
+        const selectedKsIds = getSelectedKnowledgeStoreIds(knowledgeStoreContainer);
+        
+        const data = {
+          name: nameInput.value.trim(),
+          description: descriptionInput.value.trim() || null,
+          model: modelInput.value,
+          temperature: parseFloat(temperatureInput.value),
+          prompt_id: promptInput.value,
+          knowledge_store_ids: selectedKsIds
+        };
+        
+        const submitButton = document.querySelector('#createAgentForm button[type="submit"]');
+        const originalText = submitButton.innerHTML;
+
+        try {
+          // Show loading state
+          submitButton.disabled = true;
+          submitButton.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Criando...';
+          
+          console.log('Creating agent with data:', data);
+          
+          const response = await fetch(`${API_BASE_URL}/agents/`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+          });
+
+          if (response.ok) {
+            const newAgent = await response.json();
+            console.log('Agent created:', newAgent);
+            
+            closeCreateAgentModal();
+            loadAgents();
+            alert('Agente criado com sucesso!');
+          } else {
+            const errorData = await response.json();
+            console.error('Error creating agent:', errorData);
+            alert('Erro ao criar agente: ' + (errorData.detail || 'Erro desconhecido'));
+          }
+        } catch (error) {
+          console.error('Erro:', error);
+          alert('Erro ao criar agente: ' + error.message);
+        } finally {
+          // Restore button state
+          submitButton.disabled = false;
+          submitButton.innerHTML = originalText;
+        }
+      });
+
+      // Test agent
+      function testAgent(agentId) {
+        console.log('Test agent function called with ID:', agentId);
+        if (!agentId) {
+          console.error('Agent ID is required to test agent');
+          alert('Erro: ID do agente não fornecido');
+          return;
+        }
+        
+        currentTestAgentId = agentId;
+        console.log('Current test agent ID set to:', currentTestAgentId);
+        openTestAgentModal();
+      }
+
+      // Edit agent
+      async function editAgent(agentId) {
+        console.log('Edit agent function called with ID:', agentId);
+        if (!agentId) {
+          console.error('Agent ID is required to edit agent');
+          alert('Erro: ID do agente não fornecido');
+          return;
+        }
+        
+        try {
+          // Load agent data
+          const response = await fetch(`${API_BASE_URL}/agents/${agentId}`);
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+          }
+          
+          const agent = await response.json();
+          console.log('Loaded agent for editing:', agent);
+          
+          // Populate edit form
+          document.getElementById('editAgentId').value = agent.id;
+          document.getElementById('editAgentName').value = agent.name;
+          document.getElementById('editAgentDescription').value = agent.description || '';
+          document.getElementById('editAgentModel').value = agent.model;
+          document.getElementById('editAgentTemperature').value = agent.temperature;
+          document.getElementById('editAgentPrompt').value = agent.prompt_id || '';
+          
+          // Load knowledge stores with current selections
+          const knowledgeStoresResponse = await fetch(`${API_BASE_URL}/knowledge-stores/`);
+          const knowledgeStores = await knowledgeStoresResponse.json();
+          
+          const editContainer = document.getElementById('editKnowledgeStoresContainer');
+          const selectedKsIds = (agent.rag_knowledge_stores || []).map(ks => ks.id);
+          renderKnowledgeStoreCheckboxes(editContainer, knowledgeStores, selectedKsIds);
+          
+          openEditAgentModal();
+          
+        } catch (error) {
+          console.error('Erro ao carregar agente para edição:', error);
+          alert('Erro ao carregar dados do agente: ' + error.message);
+        }
+      }
+
+      // Test agent form
+      document.getElementById('testAgentForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        if (!currentTestAgentId) {
+          alert('Nenhum agente selecionado para teste');
+          return;
+        }
+
+        const message = document.getElementById('testMessage').value.trim();
+        if (!message) {
+          alert('Por favor, digite uma mensagem para testar o agente');
+          return;
+        }
+        
+        const button = document.querySelector('#testAgentForm button[type="submit"]');
+        const originalButtonText = button.innerHTML;
+        
+        try {
+          // Show loading state
+          button.disabled = true;
+          button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Testando...';
+          
+          console.log('Testing agent:', currentTestAgentId, 'with message:', message);
+          
+          const response = await fetch(`${API_BASE_URL}/workflow-execution/test-agent`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              agent_id: currentTestAgentId,
+              message: message
+            })
+          });
+
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+          }
+
+          const result = await response.json();
+          console.log('Test result:', result);
+          
+          // Show result
+          document.getElementById('testResponse').textContent = result.response || result.error || 'Sem resposta';
+          document.getElementById('testModel').textContent = `Modelo: ${result.model_used || 'N/A'}`;
+          document.getElementById('testTemperature').textContent = `Temp: ${result.temperature || 'N/A'}`;
+          document.getElementById('testContextUsed').textContent = result.context_used ? 'RAG: Sim' : 'RAG: Não';
+          document.getElementById('testStatus').textContent = `Status: ${result.status || 'unknown'}`;
+          
+          // Show the result section
+          document.getElementById('testResult').classList.remove('hidden');
+          
+        } catch (error) {
+          console.error('Erro ao testar agente:', error);
+          
+          // Show error in result section
+          document.getElementById('testResponse').textContent = 'Erro: ' + error.message;
+          document.getElementById('testModel').textContent = 'Modelo: N/A';
+          document.getElementById('testTemperature').textContent = 'Temp: N/A';
+          document.getElementById('testContextUsed').textContent = 'RAG: N/A';
+          document.getElementById('testStatus').textContent = 'Status: Erro';
+          document.getElementById('testResult').classList.remove('hidden');
+          
+        } finally {
+          // Restore button state
+          button.disabled = false;
+          button.innerHTML = originalButtonText;
+        }
+      });
+
+      // Edit agent form
+      document.getElementById('editAgentForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const agentId = document.getElementById('editAgentId').value;
+        const nameInput = document.getElementById('editAgentName');
+        const descriptionInput = document.getElementById('editAgentDescription'); 
+        const modelInput = document.getElementById('editAgentModel');
+        const temperatureInput = document.getElementById('editAgentTemperature');
+        const promptInput = document.getElementById('editAgentPrompt');
+        
+        // Basic validation
+        if (!nameInput.value.trim()) {
+          alert('Nome do agente é obrigatório');
+          nameInput.focus();
+          return;
+        }
+        
+        if (!promptInput.value) {
+          alert('Selecione um prompt para o agente');
+          promptInput.focus();
+          return;
+        }
+        
+        // Get selected knowledge stores
+        const knowledgeStoreContainer = document.getElementById('editKnowledgeStoresContainer');
+        const selectedKsIds = getSelectedKnowledgeStoreIds(knowledgeStoreContainer);
+        
+        const data = {
+          name: nameInput.value.trim(),
+          description: descriptionInput.value.trim() || null,
+          model: modelInput.value,
+          temperature: parseFloat(temperatureInput.value),
+          prompt_id: promptInput.value,
+          knowledge_store_ids: selectedKsIds
+        };
+        
+        const submitButton = document.querySelector('#editAgentForm button[type="submit"]');
+        const originalText = submitButton.innerHTML;
+
+        try {
+          // Show loading state
+          submitButton.disabled = true;
+          submitButton.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Salvando...';
+          
+          console.log('Updating agent with data:', data);
+          
+          const response = await fetch(`${API_BASE_URL}/agents/${agentId}`, {
+            method: 'PUT',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+          });
+
+          if (response.ok) {
+            const updatedAgent = await response.json();
+            console.log('Agent updated:', updatedAgent);
+            
+            closeEditAgentModal();
+            loadAgents();
+            alert('Agente atualizado com sucesso!');
+          } else {
+            const errorData = await response.json();
+            console.error('Error updating agent:', errorData);
+            alert('Erro ao atualizar agente: ' + (errorData.detail || 'Erro desconhecido'));
+          }
+        } catch (error) {
+          console.error('Erro:', error);
+          alert('Erro ao atualizar agente: ' + error.message);
+        } finally {
+          // Restore button state
+          submitButton.disabled = false;
+          submitButton.innerHTML = originalText;
+        }
+      });
+
+      // Search functionality
+      document.querySelector('input[placeholder="Buscar agentes..."]').addEventListener('input', function(e) {
+        const searchTerm = e.target.value.toLowerCase();
+        const rows = document.querySelectorAll('#agents-table-body tr');
+        
+        rows.forEach(row => {
+          const agentName = row.querySelector('h6')?.textContent.toLowerCase() || '';
+          const agentDescription = row.querySelector('p')?.textContent.toLowerCase() || '';
+          const agentModel = row.querySelectorAll('td')[1]?.textContent.toLowerCase() || '';
+          
+          const matches = agentName.includes(searchTerm) || 
+                         agentDescription.includes(searchTerm) || 
+                         agentModel.includes(searchTerm);
+          
+          row.style.display = matches ? '' : 'none';
+        });
+      });
+
+      // Delete agent
+      async function deleteAgent(agentId) {
+        if (confirm('Tem certeza que deseja excluir este agente?')) {
+          try {
+            const response = await fetch(`${API_BASE_URL}/agents/${agentId}`, {
+              method: 'DELETE'
+            });
+
+            if (response.ok) {
+              loadAgents();
+              alert('Agente excluído com sucesso!');
+            } else {
+              const error = await response.text();
+              alert('Erro ao excluir agente: ' + error);
+            }
+          } catch (error) {
+            console.error('Erro:', error);
+            alert('Erro ao excluir agente: ' + error.message);
+          }
+        }
+      }
+
+    </script>
+  </body>
+</html>

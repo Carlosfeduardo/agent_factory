@@ -1,0 +1,2042 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="apple-touch-icon" sizes="76x76" href="../assets/img/apple-icon.png" />
+    <link rel="icon" type="image/png" href="../assets/img/favicon.png" />
+    <title>Workflows - Agent Factory Platform</title>
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link href="../assets/css/nucleo-icons.css" rel="stylesheet" />
+    <link href="../assets/css/nucleo-svg.css" rel="stylesheet" />
+    <script src="https://unpkg.com/@popperjs/core@2"></script>
+    <link href="../assets/css/argon-dashboard-tailwind.css?v=1.0.1" rel="stylesheet" />
+    
+    <!-- Custom CSS for improved search bar and modals -->
+    <style>
+      @media (max-width: 1200px) {
+        .search-input {
+          width: 300px !important;
+          min-width: 280px !important;
+        }
+      }
+      
+      @media (max-width: 992px) {
+        .header-actions {
+          flex-direction: column;
+          align-items: stretch;
+          gap: 1rem !important;
+        }
+        
+        .header-actions > div:last-child {
+          justify-content: stretch;
+        }
+        
+        .search-bar-container {
+          flex: 1;
+        }
+        
+        .search-input {
+          width: 100% !important;
+          min-width: unset !important;
+        }
+      }
+      
+      @media (max-width: 640px) {
+        .header-actions > div:last-child {
+          flex-direction: column;
+          gap: 1rem;
+        }
+        
+        .search-bar-container {
+          margin-right: 0;
+        }
+      }
+      
+      /* Enhanced search bar styles */
+      .search-input:focus {
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+      }
+      
+      .search-input::placeholder {
+        font-size: 0.875rem;
+      }
+      
+      /* Ensure perfect alignment between search and button */
+      .search-bar-container {
+        height: 48px; /* Match button height exactly */
+        align-items: center;
+      }
+      
+      .search-bar-container input {
+        height: 48px !important; /* Force same height as button */
+        line-height: 1.5 !important;
+        padding-top: 12px !important;
+        padding-bottom: 12px !important;
+      }
+      
+      .search-bar-container span {
+        height: 48px;
+        align-items: center;
+      }
+      
+      /* Additional button styling to match input */
+      .header-actions button {
+        height: 48px !important;
+        padding-top: 12px !important;
+        padding-bottom: 12px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+      }
+      
+      /* Force exact alignment for header actions container */
+      .header-actions > div:last-child {
+        display: flex !important;
+        align-items: center !important;
+      }
+      
+      .header-actions .search-bar-container,
+      .header-actions button {
+        flex-shrink: 0;
+        vertical-align: top;
+      }
+      
+      /* Improved modal width and positioning */
+      .modal-content {
+        width: 700px !important;
+        max-width: calc(100vw - 2rem) !important;
+        margin: 1rem !important;
+        box-sizing: border-box;
+      }
+      
+      @media (max-width: 768px) {
+        .modal-content {
+          width: calc(100vw - 2rem) !important;
+          margin: 1rem !important;
+        }
+      }
+      
+      @media (max-width: 640px) {
+        .modal-content {
+          width: calc(100vw - 1rem) !important;
+          margin: 0.5rem !important;
+        }
+      }
+
+      /* Node and Edge Management Styles */
+      .node-item, .edge-item {
+        background: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        padding: 12px;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .node-item:hover, .edge-item:hover {
+        background: #f1f3f4;
+      }
+
+      .remove-btn {
+        color: #dc3545;
+        cursor: pointer;
+        padding: 4px 8px;
+        border-radius: 4px;
+        transition: background-color 0.2s;
+      }
+
+      .remove-btn:hover {
+        background-color: #f5c2c7;
+      }
+
+      .add-node-btn, .add-edge-btn {
+        background: #e7f3ff;
+        border: 2px dashed #007bff;
+        color: #007bff;
+        padding: 12px;
+        text-align: center;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s;
+        margin-bottom: 12px;
+      }
+
+      .add-node-btn:hover, .add-edge-btn:hover {
+        background: #cce7ff;
+        border-color: #0056b3;
+      }
+
+      .workflow-graph-preview {
+        background: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        padding: 16px;
+        font-family: monospace;
+        white-space: pre-wrap;
+        max-height: 200px;
+        overflow-y: auto;
+      }
+
+      /* Force button colors to override template CSS */
+      .workflow-btn-execute {
+        background-color: #10b981 !important;
+        color: white !important;
+      }
+      
+      .workflow-btn-execute:hover {
+        background-color: #059669 !important;
+        color: white !important;
+      }
+      
+      .workflow-btn-view {
+        background-color: #3b82f6 !important;
+        color: white !important;
+      }
+      
+      .workflow-btn-view:hover {
+        background-color: #2563eb !important;
+        color: white !important;
+      }
+      
+      .workflow-btn-edit {
+        background-color: #f59e0b !important;
+        color: white !important;
+      }
+      
+      .workflow-btn-edit:hover {
+        background-color: #d97706 !important;
+        color: white !important;
+      }
+      
+      .workflow-btn-delete {
+        background-color: #ef4444 !important;
+        color: white !important;
+      }
+      
+      .workflow-btn-delete:hover {
+        background-color: #dc2626 !important;
+        color: white !important;
+      }
+      
+      .workflow-btn-new {
+        background-color: #3b82f6 !important;
+        color: white !important;
+      }
+      
+      .workflow-btn-new:hover {
+        background-color: #2563eb !important;
+        color: white !important;
+      }
+      
+      .workflow-status-badge {
+        background-color: #10b981 !important;
+        color: white !important;
+      }
+
+      /* ===== BUTTON SPACING STANDARDS ===== */
+      /* Standardized button containers */
+      .btn-group-inline {
+        display: flex;
+        gap: 0.5rem; /* 8px - for inline small buttons */
+        align-items: center;
+      }
+      
+      .btn-group-card {
+        display: flex;
+        gap: 0.5rem; /* 8px - for card action buttons */
+        margin-top: 1rem;
+      }
+      
+      .btn-group-modal {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.75rem; /* 12px - for modal buttons */
+        padding-top: 1rem;
+        border-top: 1px solid #e5e7eb;
+      }
+      
+      .btn-group-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem; /* 16px - for header buttons with search */
+        flex-wrap: wrap;
+      }
+
+      /* Standardized icon spacing - all icons get consistent mr-2 */
+      .btn-icon {
+        margin-right: 0.5rem !important; /* 8px - standardized icon spacing */
+      }
+
+      /* Button sizing consistency */
+      .btn-small {
+        padding: 0.5rem 0.75rem; /* 8px 12px */
+        font-size: 0.75rem; /* 12px */
+      }
+      
+      .btn-medium {
+        padding: 0.75rem 1rem; /* 12px 16px */
+        font-size: 0.875rem; /* 14px */
+      }
+      
+      .btn-large {
+        padding: 0.75rem 1.5rem; /* 12px 24px */
+        font-size: 0.875rem; /* 14px */
+      }
+      
+    </style>
+  </head>
+
+  <body class="m-0 font-sans text-base antialiased font-normal dark:bg-slate-900 leading-default bg-gray-50 text-slate-500">
+    <div class="absolute w-full bg-blue-500 dark:hidden min-h-75"></div>
+    
+    <!-- Sidebar -->
+    <aside class="fixed inset-y-0 flex-wrap items-center justify-between block w-full p-0 my-4 overflow-y-auto antialiased transition-transform duration-200 -translate-x-full bg-white border-0 shadow-xl dark:shadow-none dark:bg-slate-850 max-w-64 ease-nav-brand z-990 xl:ml-6 rounded-2xl xl:left-0 xl:translate-x-0" aria-expanded="false">
+      <div class="h-19">
+        <i class="absolute top-0 right-0 p-4 opacity-50 cursor-pointer fas fa-times dark:text-white text-slate-400 xl:hidden" sidenav-close></i>
+        <a class="block px-8 py-6 m-0 text-sm whitespace-nowrap dark:text-white text-slate-700" href="./index.html">
+          <i class="fas fa-industry text-2xl text-blue-500 mr-2"></i>
+          <span class="ml-1 font-semibold transition-all duration-200 ease-nav-brand">Agent Factory</span>
+        </a>
+      </div>
+
+      <hr class="h-px mt-0 bg-transparent bg-gradient-to-r from-transparent via-black/40 to-transparent dark:bg-gradient-to-r dark:from-transparent dark:via-white dark:to-transparent" />
+
+      <div class="items-center block w-auto max-h-screen overflow-auto h-sidenav grow basis-full">
+        <ul class="flex flex-col pl-0 mb-0">
+          <li class="mt-0.5 w-full">
+            <a class="py-2.7 text-sm ease-nav-brand my-0 mx-2 flex items-center whitespace-nowrap px-4 transition-colors" href="./index.html">
+              <div class="mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-center stroke-0 text-center xl:p-2.5">
+                <i class="relative top-0 text-sm leading-normal text-blue-500 fas fa-gauge-high"></i>
+              </div>
+              <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Dashboard</span>
+            </a>
+          </li>
+
+          <li class="mt-0.5 w-full">
+            <a class="py-2.7 text-sm ease-nav-brand my-0 mx-2 flex items-center whitespace-nowrap px-4 transition-colors" href="./knowledge-stores.html">
+              <div class="mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-center stroke-0 text-center xl:p-2.5">
+                <i class="relative top-0 text-sm leading-normal text-red-600 fas fa-brain"></i>
+              </div>
+              <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Knowledge Stores</span>
+            </a>
+          </li>
+
+          <li class="mt-0.5 w-full">
+            <a class="py-2.7 text-sm ease-nav-brand my-0 mx-2 flex items-center whitespace-nowrap px-4 transition-colors" href="./prompts.html">
+              <div class="mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-center stroke-0 text-center xl:p-2.5">
+                <i class="relative top-0 text-sm leading-normal text-lime-500 fas fa-file-lines"></i>
+              </div>
+              <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Prompts</span>
+            </a>
+          </li>
+
+          <li class="mt-0.5 w-full">
+            <a class="py-2.7 text-sm ease-nav-brand my-0 mx-2 flex items-center whitespace-nowrap px-4 transition-colors" href="./agents.html">
+              <div class="mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-center fill-current stroke-0 text-center xl:p-2.5">
+                <i class="relative top-0 text-sm leading-normal text-orange-500 fas fa-robot"></i>
+              </div>
+              <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Agentes IA</span>
+            </a>
+          </li>
+
+          <li class="mt-0.5 w-full">
+            <a class="py-2.7 bg-blue-500/13 dark:text-white dark:opacity-80 text-sm ease-nav-brand my-0 mx-2 flex items-center whitespace-nowrap rounded-lg px-4 font-semibold text-slate-700 transition-colors" href="./workflows.html">
+              <div class="mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-center stroke-0 text-center xl:p-2.5">
+                <i class="relative top-0 text-sm leading-normal text-emerald-500 fas fa-sitemap"></i>
+              </div>
+              <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Workflows</span>
+            </a>
+          </li>
+
+          <li class="mt-0.5 w-full">
+            <a class="py-2.7 text-sm ease-nav-brand my-0 mx-2 flex items-center whitespace-nowrap px-4 transition-colors" href="./executions.html">
+              <div class="mr-2 flex h-8 w-8 items-center justify-center rounded-lg bg-center stroke-0 text-center xl:p-2.5">
+                <i class="relative top-0 text-sm leading-normal text-cyan-500 fas fa-play-circle"></i>
+              </div>
+              <span class="ml-1 duration-300 opacity-100 pointer-events-none ease-soft">Execuções</span>
+            </a>
+          </li>
+
+        </ul>
+      </div>
+    </aside>
+    
+    <!-- Main content -->
+    <main class="relative h-full max-h-screen transition-all duration-200 ease-in-out xl:ml-68 rounded-xl">
+      <!-- Navbar -->
+      <nav class="relative flex flex-wrap items-center justify-between px-0 py-2 mx-6 transition-all shadow-none duration-250 ease-soft-in rounded-2xl lg:flex-nowrap lg:justify-start" navbar-main navbar-scroll="true">
+        <div class="flex items-center justify-between w-full px-4 py-1 mx-auto flex-wrap-inherit">
+          <nav>
+            <ol class="flex flex-wrap pt-1 mr-12 bg-transparent rounded-lg sm:mr-16">
+              <li class="leading-normal text-sm">
+                <a class="text-white opacity-50" href="javascript:;">Pages</a>
+              </li>
+              <li class="text-sm pl-2 capitalize leading-normal text-white before:float-left before:pr-2 before:text-white before:content-['/']" aria-current="page">Workflows</li>
+            </ol>
+            <h6 class="mb-0 font-bold text-white capitalize">Gerenciamento de Workflows</h6>
+          </nav>
+
+          <div class="flex items-center mt-2 grow sm:mt-0 sm:mr-6 md:mr-0 lg:flex lg:basis-auto">
+            <!-- Search moved to below, next to New Workflow button -->
+          </div>
+        </div>
+      </nav>
+
+      <!-- Page content -->
+      <div class="w-full px-6 py-6 mx-auto">
+        <!-- Workflows management -->
+        <div class="flex flex-wrap -mx-3">
+          <div class="w-full max-w-full px-3">
+            <div class="relative flex flex-col min-w-0 mb-6 break-words bg-white border-0 border-transparent border-solid shadow-soft-xl rounded-2xl bg-clip-border">
+              <div class="p-6 pb-0 mb-0 bg-white border-b-0 border-b-solid rounded-t-2xl border-b-transparent">
+                <div class="flex items-center justify-between flex-wrap gap-4 header-actions">
+                  <div class="flex items-center">
+                    <h6 class="text-lg font-semibold text-slate-700">Workflows</h6>
+                  </div>
+                  
+                  <div class="btn-group-header">
+                    <!-- Search Bar -->
+                    <div class="relative flex items-center min-w-0 search-bar-container">
+                      <span class="absolute left-0 z-10 flex items-center justify-center w-10 h-full text-slate-400 bg-transparent pointer-events-none">
+                        <i class="fas fa-search text-sm"></i>
+                      </span>
+                      <input 
+                        type="text" 
+                        class="search-input pl-12 pr-4 w-96 min-w-80 max-w-full text-sm border border-gray-300 rounded-lg bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 placeholder:text-gray-400 hover:border-gray-400" 
+                        placeholder="Buscar workflows..." 
+                      />
+                    </div>
+                    
+                    <button class="workflow-btn-new btn-large font-bold text-center text-white uppercase transition-all border-0 rounded-lg cursor-pointer hover:scale-102 hover:shadow-lg active:opacity-85 shadow-md whitespace-nowrap" onclick="openCreateWorkflowModal()">
+                      <i class="fas fa-plus btn-icon"></i>Novo Workflow
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div class="flex-auto px-0 pt-0 pb-2">
+                <div class="p-0 overflow-x-auto">
+                  <table class="items-center w-full mb-0 align-top border-gray-200 text-slate-500">
+                    <thead class="align-bottom">
+                      <tr>
+                        <th class="px-6 py-3 font-bold text-left uppercase align-middle bg-transparent border-b border-gray-200 shadow-none text-xxs border-b-solid tracking-none whitespace-nowrap text-slate-400 opacity-70">Workflow</th>
+                        <th class="px-6 py-3 pl-2 font-bold text-center uppercase align-middle bg-transparent border-b border-gray-200 shadow-none text-xxs border-b-solid tracking-none whitespace-nowrap text-slate-400 opacity-70">Nós</th>
+                        <th class="px-6 py-3 font-bold text-center uppercase align-middle bg-transparent border-b border-gray-200 shadow-none text-xxs border-b-solid tracking-none whitespace-nowrap text-slate-400 opacity-70">Conexões</th>
+                        <th class="px-6 py-3 font-bold text-center uppercase align-middle bg-transparent border-b border-gray-200 shadow-none text-xxs border-b-solid tracking-none whitespace-nowrap text-slate-400 opacity-70">Status</th>
+                        <th class="px-6 py-3 font-bold text-center uppercase align-middle bg-transparent border-b border-gray-200 shadow-none text-xxs border-b-solid tracking-none whitespace-nowrap text-slate-400 opacity-70">Criado</th>
+                        <th class="px-6 py-3 font-bold text-center uppercase align-middle bg-transparent border-b border-gray-200 shadow-none text-xxs border-b-solid tracking-none whitespace-nowrap text-slate-400 opacity-70">Ações</th>
+                      </tr>
+                    </thead>
+                    <tbody id="workflows-table-body">
+                      <!-- Workflows will be loaded here -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Create Workflow Modal -->
+    <div id="createWorkflowModal" class="fixed inset-0 hidden flex items-center justify-center p-4 sm:p-6" style="z-index: 9999; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.3); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);">
+      <div class="modal-content bg-white p-6 sm:p-8 rounded-xl shadow-2xl max-h-[90vh] overflow-y-auto" style="position: relative; margin: 1rem; transform: translateY(0); max-width: calc(100vw - 2rem);">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-lg font-bold">Criar Novo Workflow</h3>
+          <button onclick="closeCreateWorkflowModal()" class="text-gray-500 hover:text-gray-700">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        
+        <form id="createWorkflowForm">
+          <div class="mb-6">
+            <label class="block text-sm font-semibold mb-3 text-gray-700">Nome do Workflow</label>
+            <input type="text" id="workflowName" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all duration-200" required>
+          </div>
+          
+          <div class="mb-6">
+            <label class="block text-sm font-semibold mb-3 text-gray-700">Descrição</label>
+            <textarea id="workflowDescription" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all duration-200 resize-vertical" rows="3" placeholder="Descreva o propósito deste workflow..."></textarea>
+          </div>
+
+          <!-- Nodes Section -->
+          <div class="mb-6">
+            <label class="block text-sm font-semibold mb-3 text-gray-700">Nós do Workflow</label>
+            <div id="workflowNodes">
+              <div class="add-node-btn" onclick="addNode()">
+                <i class="fas fa-plus btn-icon"></i>Adicionar Nó
+              </div>
+            </div>
+          </div>
+
+          <!-- Edges Section -->
+          <div class="mb-6">
+            <label class="block text-sm font-semibold mb-3 text-gray-700">Conexões (Edges)</label>
+            <div id="workflowEdges">
+              <div class="add-edge-btn" onclick="addEdge()">
+                <i class="fas fa-plus btn-icon"></i>Adicionar Conexão
+              </div>
+            </div>
+          </div>
+
+          <!-- Graph Preview -->
+          <div class="mb-8">
+            <label class="block text-sm font-semibold mb-3 text-gray-700">Preview do Grafo</label>
+            <div id="graphPreview" class="workflow-graph-preview">
+              {
+                "nodes": [],
+                "edges": []
+              }
+            </div>
+          </div>
+          
+          <div class="btn-group-modal">
+            <button type="button" onclick="closeCreateWorkflowModal()" class="btn-large text-gray-600 bg-gray-200 rounded-lg hover:bg-gray-300 transition-colors duration-200 font-medium">Cancelar</button>
+            <button type="submit" class="btn-large text-white bg-blue-500 rounded-lg hover:bg-blue-600 transition-colors duration-200 font-medium shadow-md" style="background-color: #3b82f6 !important; color: white !important;">
+              <i class="fas fa-plus btn-icon"></i>Criar Workflow
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Test Workflow Modal -->
+    <div id="testWorkflowModal" class="fixed inset-0 hidden flex items-center justify-center p-4 sm:p-6" style="z-index: 9999; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.3); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);">
+      <div class="modal-content bg-white p-6 sm:p-8 rounded-xl shadow-2xl max-h-[90vh] overflow-y-auto" style="position: relative; margin: 1rem; transform: translateY(0); max-width: calc(100vw - 2rem);">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-lg font-bold">Executar Workflow</h3>
+          <button onclick="closeTestWorkflowModal()" class="text-gray-500 hover:text-gray-700">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        
+        <form id="testWorkflowForm">
+          <div class="mb-6">
+            <label class="block text-sm font-semibold mb-3 text-gray-700">Input de Entrada</label>
+            <textarea id="workflowInput" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all duration-200 resize-vertical" rows="4" placeholder="Digite o input para o workflow..." required></textarea>
+          </div>
+          
+          <div class="mb-6">
+            <button type="submit" class="w-full px-6 py-3 text-white bg-blue-500 rounded-lg hover:bg-blue-600 transition-colors duration-200 font-medium shadow-md" style="background-color: #3b82f6 !important; color: white !important;">
+              <i class="fas fa-play mr-2"></i> Executar Workflow
+            </button>
+          </div>
+          
+          <div id="workflowTestResult" class="hidden">
+            <div class="border-t border-gray-200 pt-6">
+              <label class="block text-sm font-semibold mb-3 text-gray-700">Resultado da Execução</label>
+              <div class="p-4 bg-gray-50 rounded-lg border border-gray-200">
+                <div id="workflowResponse" class="text-sm text-gray-800 whitespace-pre-wrap leading-relaxed mb-3"></div>
+                <div class="flex flex-wrap gap-4 text-xs text-gray-500 pt-3 border-t border-gray-300">
+                  <span id="workflowExecutionTime" class="font-medium"></span>
+                  <span id="workflowNodesExecuted" class="font-medium"></span>
+                  <span id="workflowExecutionStatus" class="font-medium"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- View Workflow Modal -->
+    <div id="viewWorkflowModal" class="fixed inset-0 hidden flex items-center justify-center p-4 sm:p-6" style="z-index: 9999; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.3); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);">
+      <div class="modal-content bg-white p-6 sm:p-8 rounded-xl shadow-2xl max-h-[90vh] overflow-y-auto" style="position: relative; margin: 1rem; transform: translateY(0); max-width: calc(100vw - 2rem);">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-lg font-bold">Visualizar Workflow</h3>
+          <button onclick="closeViewWorkflowModal()" class="text-gray-500 hover:text-gray-700">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        
+        <div id="viewWorkflowContent">
+          <div class="mb-6">
+            <label class="block text-sm font-semibold mb-2 text-gray-700">Nome</label>
+            <div id="viewWorkflowName" class="px-4 py-3 bg-gray-50 rounded-lg border border-gray-200 text-gray-800"></div>
+          </div>
+          
+          <div class="mb-6">
+            <label class="block text-sm font-semibold mb-2 text-gray-700">Descrição</label>
+            <div id="viewWorkflowDescription" class="px-4 py-3 bg-gray-50 rounded-lg border border-gray-200 text-gray-800 min-h-[48px]"></div>
+          </div>
+
+          <div class="mb-6">
+            <label class="block text-sm font-semibold mb-2 text-gray-700">Nós do Workflow</label>
+            <div id="viewWorkflowNodes" class="space-y-2"></div>
+          </div>
+
+          <div class="mb-6">
+            <label class="block text-sm font-semibold mb-2 text-gray-700">Conexões (Edges)</label>
+            <div id="viewWorkflowEdges" class="space-y-2"></div>
+          </div>
+
+          <div class="mb-6">
+            <label class="block text-sm font-semibold mb-2 text-gray-700">Estrutura do Grafo (JSON)</label>
+            <div id="viewWorkflowGraph" class="workflow-graph-preview"></div>
+          </div>
+
+          <div class="flex justify-between items-center pt-4 border-t border-gray-200">
+            <div class="text-sm text-gray-500">
+              <span>Criado em: </span>
+              <span id="viewWorkflowCreatedAt" class="font-medium"></span>
+            </div>
+            <div class="flex gap-3">
+              <button onclick="editWorkflowFromView()" class="px-4 py-2 text-white bg-amber-500 rounded-lg hover:bg-amber-600 transition-colors duration-200 font-medium">
+                <i class="fas fa-edit mr-2"></i>Editar
+              </button>
+              <button onclick="testWorkflowFromView()" class="px-4 py-2 text-white bg-blue-500 rounded-lg hover:bg-blue-600 transition-colors duration-200 font-medium">
+                <i class="fas fa-play mr-2"></i>Executar
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit Workflow Modal -->
+    <div id="editWorkflowModal" class="fixed inset-0 hidden flex items-center justify-center p-4 sm:p-6" style="z-index: 9999; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.3); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);">
+      <div class="modal-content bg-white p-6 sm:p-8 rounded-xl shadow-2xl max-h-[90vh] overflow-y-auto" style="position: relative; margin: 1rem; transform: translateY(0); max-width: calc(100vw - 2rem);">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-lg font-bold">Editar Workflow</h3>
+          <button onclick="closeEditWorkflowModal()" class="text-gray-500 hover:text-gray-700">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        
+        <form id="editWorkflowForm">
+          <div class="mb-6">
+            <label class="block text-sm font-semibold mb-3 text-gray-700">Nome do Workflow</label>
+            <input type="text" id="editWorkflowName" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition-all duration-200" required>
+          </div>
+          
+          <div class="mb-6">
+            <label class="block text-sm font-semibold mb-3 text-gray-700">Descrição</label>
+            <textarea id="editWorkflowDescription" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition-all duration-200 resize-vertical" rows="3" placeholder="Descreva o propósito deste workflow..."></textarea>
+          </div>
+
+          <!-- Nodes Section -->
+          <div class="mb-6">
+            <label class="block text-sm font-semibold mb-3 text-gray-700">Nós do Workflow</label>
+            <div id="editWorkflowNodes">
+              <div class="add-node-btn" onclick="addEditNode()">
+                <i class="fas fa-plus btn-icon"></i>Adicionar Nó
+              </div>
+            </div>
+          </div>
+
+          <!-- Edges Section -->
+          <div class="mb-6">
+            <label class="block text-sm font-semibold mb-3 text-gray-700">Conexões (Edges)</label>
+            <div id="editWorkflowEdges">
+              <div class="add-edge-btn" onclick="addEditEdge()">
+                <i class="fas fa-plus btn-icon"></i>Adicionar Conexão
+              </div>
+            </div>
+          </div>
+
+          <!-- Graph Preview -->
+          <div class="mb-8">
+            <label class="block text-sm font-semibold mb-3 text-gray-700">Preview do Grafo</label>
+            <div id="editGraphPreview" class="workflow-graph-preview">
+              {
+                "nodes": [],
+                "edges": []
+              }
+            </div>
+          </div>
+          
+          <div class="btn-group-modal">
+            <button type="button" onclick="closeEditWorkflowModal()" class="btn-large text-gray-600 bg-gray-200 rounded-lg hover:bg-gray-300 transition-colors duration-200 font-medium">Cancelar</button>
+            <button type="submit" class="btn-large text-white bg-amber-500 rounded-lg hover:bg-amber-600 transition-colors duration-200 font-medium shadow-md" style="background-color: #f59e0b !important; color: white !important;">
+              <i class="fas fa-save btn-icon"></i>Salvar Alterações
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../assets/js/perfect-scrollbar.js"></script>
+    <script src="../assets/js/dropdown.js"></script>
+    <script src="../assets/js/sidenav-burger.js"></script>
+    <script src="../assets/js/navbar-sticky.js"></script>
+    <script src="../assets/js/argon-dashboard-tailwind.min.js"></script>
+    
+    <script>
+      // API Base URL
+      const API_BASE_URL = '/api/v1';
+      
+      let currentTestWorkflowId = null;
+      let currentViewWorkflowId = null;
+      let currentEditWorkflowId = null;
+      let availableAgents = [];
+      let workflowNodes = [];
+      let workflowEdges = [];
+      let editWorkflowNodes = [];
+      let editWorkflowEdges = [];
+      
+      // Load workflows and agents on page load
+      document.addEventListener('DOMContentLoaded', function() {
+        console.log('Workflows page loaded, API base URL:', API_BASE_URL);
+        loadWorkflows();
+        loadAgents();
+        
+        // Add debug info
+        console.log('DOM elements check:');
+        const createModal = document.getElementById('createWorkflowModal');
+        const testModal = document.getElementById('testWorkflowModal');
+        const tableBody = document.getElementById('workflows-table-body');
+        
+        console.log('- Create Workflow Modal:', createModal ? 'Found' : 'Not found');
+        console.log('- Test Workflow Modal:', testModal ? 'Found' : 'Not found');
+        console.log('- Workflows table body:', tableBody ? 'Found' : 'Not found');
+        
+        // Modal functionality setup
+        setupModalHandlers();
+      });
+
+      // Setup modal handlers
+      function setupModalHandlers() {
+        // Add event listeners for modal overlay clicks and escape key
+        document.addEventListener('keydown', function(e) {
+          if (e.key === 'Escape') {
+            const createModal = document.getElementById('createWorkflowModal');
+            const testModal = document.getElementById('testWorkflowModal');
+            const viewModal = document.getElementById('viewWorkflowModal');
+            const editModal = document.getElementById('editWorkflowModal');
+            
+            if (createModal && !createModal.classList.contains('hidden')) {
+              closeCreateWorkflowModal();
+            }
+            if (testModal && !testModal.classList.contains('hidden')) {
+              closeTestWorkflowModal();
+            }
+            if (viewModal && !viewModal.classList.contains('hidden')) {
+              closeViewWorkflowModal();
+            }
+            if (editModal && !editModal.classList.contains('hidden')) {
+              closeEditWorkflowModal();
+            }
+          }
+        });
+        
+        // Close modal when clicking on overlay
+        document.getElementById('createWorkflowModal')?.addEventListener('click', function(e) {
+          if (e.target === this) {
+            closeCreateWorkflowModal();
+          }
+        });
+        
+        document.getElementById('testWorkflowModal')?.addEventListener('click', function(e) {
+          if (e.target === this) {
+            closeTestWorkflowModal();
+          }
+        });
+
+        document.getElementById('viewWorkflowModal')?.addEventListener('click', function(e) {
+          if (e.target === this) {
+            closeViewWorkflowModal();
+          }
+        });
+
+        document.getElementById('editWorkflowModal')?.addEventListener('click', function(e) {
+          if (e.target === this) {
+            closeEditWorkflowModal();
+          }
+        });
+      }
+
+      // Load workflows
+      async function loadWorkflows() {
+        try {
+          console.log('Loading workflows from:', `${API_BASE_URL}/workflows/`);
+          const response = await fetch(`${API_BASE_URL}/workflows/`);
+          
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+          }
+          
+          const workflows = await response.json();
+          console.log('Loaded workflows:', workflows.length, 'workflows');
+          
+          const tbody = document.getElementById('workflows-table-body');
+          if (!tbody) {
+            console.error('Table body element not found');
+            return;
+          }
+          
+          tbody.innerHTML = '';
+          
+          if (workflows.length === 0) {
+            tbody.innerHTML = `
+              <tr>
+                <td colspan="6" class="p-4 text-center text-gray-500">
+                  <i class="fas fa-sitemap text-2xl mb-2 opacity-50"></i>
+                  <p>Nenhum workflow encontrado. <a href="#" onclick="openCreateWorkflowModal()" class="text-emerald-500 underline">Criar o primeiro workflow</a></p>
+                </td>
+              </tr>
+            `;
+            return;
+          }
+          
+          workflows.forEach(workflow => {
+            const row = document.createElement('tr');
+            const nodeCount = workflow.graph_definition?.nodes?.length || 0;
+            const edgeCount = workflow.graph_definition?.edges?.length || 0;
+            const createdDate = new Date(workflow.created_at).toLocaleDateString('pt-BR');
+            
+            row.innerHTML = `
+              <td class="p-2 align-middle bg-transparent border-b whitespace-nowrap shadow-transparent">
+                <div class="flex px-2 py-1">
+                  <div>
+                    <div class="inline-flex items-center justify-center mr-4 text-white transition-all duration-200 ease-soft-in-out text-sm h-9 w-9 rounded-xl bg-gradient-to-tl from-emerald-600 to-lime-400">
+                      <i class="fas fa-sitemap"></i>
+                    </div>
+                  </div>
+                  <div class="flex flex-col justify-center">
+                    <h6 class="mb-0 leading-normal text-sm font-semibold">${workflow.name}</h6>
+                    <p class="mb-0 leading-tight text-xs text-slate-400">${workflow.description || 'Sem descrição'}</p>
+                  </div>
+                </div>
+              </td>
+              <td class="p-2 text-center align-middle bg-transparent border-b whitespace-nowrap shadow-transparent">
+                <span class="text-xs font-semibold leading-tight text-slate-400">${nodeCount}</span>
+              </td>
+              <td class="p-2 text-center align-middle bg-transparent border-b whitespace-nowrap shadow-transparent">
+                <span class="text-xs font-semibold leading-tight text-slate-400">${edgeCount}</span>
+              </td>
+              <td class="p-2 text-sm leading-normal text-center align-middle bg-transparent border-b whitespace-nowrap shadow-transparent">
+                <span class="workflow-status-badge px-2.5 text-xs rounded-1.8 py-1.4 inline-block whitespace-nowrap text-center align-baseline font-bold uppercase leading-none">Ativo</span>
+              </td>
+              <td class="p-2 text-center align-middle bg-transparent border-b whitespace-nowrap shadow-transparent">
+                <span class="text-xs font-semibold leading-tight text-slate-400">${createdDate}</span>
+              </td>
+              <td class="p-2 text-center align-middle bg-transparent border-b whitespace-nowrap shadow-transparent">
+                <button onclick="testWorkflow('${workflow.id}')" class="workflow-btn-execute inline-block px-4 py-2 mb-0 font-bold text-center text-white uppercase align-middle transition-all border-0 rounded-lg cursor-pointer leading-pro text-xs ease-soft-in hover:scale-102 hover:shadow-lg active:opacity-85" title="Executar este workflow">
+                  <i class="fas fa-play mr-1"></i> Executar
+                </button>
+                <button onclick="viewWorkflow('${workflow.id}')" class="workflow-btn-view inline-block px-4 py-2 mb-0 font-bold text-center text-white uppercase align-middle transition-all border-0 rounded-lg cursor-pointer leading-pro text-xs ease-soft-in hover:scale-102 hover:shadow-lg active:opacity-85" title="Visualizar este workflow">
+                  <i class="fas fa-eye mr-1"></i> Ver
+                </button>
+                <button onclick="editWorkflow('${workflow.id}')" class="workflow-btn-edit inline-block px-4 py-2 mb-0 font-bold text-center text-white uppercase align-middle transition-all border-0 rounded-lg cursor-pointer leading-pro text-xs ease-soft-in hover:scale-102 hover:shadow-lg active:opacity-85" title="Editar este workflow">
+                  <i class="fas fa-edit mr-1"></i> Editar
+                </button>
+                <button onclick="deleteWorkflow('${workflow.id}')" class="workflow-btn-delete inline-block px-4 py-2 mb-0 font-bold text-center text-white uppercase align-middle transition-all border-0 rounded-lg cursor-pointer leading-pro text-xs ease-soft-in hover:scale-102 hover:shadow-lg active:opacity-85" title="Excluir este workflow">
+                  <i class="fas fa-trash mr-1"></i> Excluir
+                </button>
+              </td>
+            `;
+            tbody.appendChild(row);
+          });
+        } catch (error) {
+          console.error('Erro ao carregar workflows:', error);
+          const tbody = document.getElementById('workflows-table-body');
+          if (tbody) {
+            tbody.innerHTML = `
+              <tr>
+                <td colspan="6" class="p-4 text-center text-red-500">
+                  <i class="fas fa-exclamation-triangle text-2xl mb-2"></i>
+                  <p>Erro ao carregar workflows: ${error.message}</p>
+                  <button onclick="loadWorkflows()" class="mt-2 px-4 py-2 bg-emerald-500 text-white rounded hover:bg-emerald-600">Tentar Novamente</button>
+                </td>
+              </tr>
+            `;
+          }
+        }
+      }
+
+      // Load agents for dropdown
+      async function loadAgents() {
+        try {
+          const response = await fetch(`${API_BASE_URL}/agents/`);
+          const agents = await response.json();
+          availableAgents = agents;
+          console.log('Loaded agents for workflow creation:', availableAgents.length);
+        } catch (error) {
+          console.error('Erro ao carregar agentes:', error);
+          availableAgents = [];
+        }
+      }
+
+      // Modal functions
+      function openCreateWorkflowModal() {
+        console.log('Opening create workflow modal...');
+        const modal = document.getElementById('createWorkflowModal');
+        if (modal) {
+          // Reset workflow data
+          workflowNodes = [];
+          workflowEdges = [];
+          updateGraphPreview();
+          
+          modal.style.zIndex = '9999';
+          modal.classList.remove('hidden');
+          document.body.style.overflow = 'hidden';
+          
+          console.log('Create workflow modal opened successfully');
+          
+          // Focus on first input field
+          setTimeout(() => {
+            const firstInput = modal.querySelector('input, textarea');
+            if (firstInput) {
+              firstInput.focus();
+            }
+          }, 100);
+        } else {
+          console.error('Create workflow modal element not found');
+        }
+      }
+
+      function closeCreateWorkflowModal() {
+        console.log('Closing create workflow modal...');
+        const modal = document.getElementById('createWorkflowModal');
+        const form = document.getElementById('createWorkflowForm');
+        if (modal) {
+          modal.classList.add('hidden');
+        }
+        if (form) {
+          form.reset();
+        }
+        
+        // Reset workflow data
+        workflowNodes = [];
+        workflowEdges = [];
+        document.getElementById('workflowNodes').innerHTML = '<div class="add-node-btn" onclick="addNode()"><i class="fas fa-plus mr-2"></i> Adicionar Nó</div>';
+        document.getElementById('workflowEdges').innerHTML = '<div class="add-edge-btn" onclick="addEdge()"><i class="fas fa-plus mr-2"></i> Adicionar Conexão</div>';
+        updateGraphPreview();
+        
+        document.body.style.overflow = '';
+      }
+
+      function openTestWorkflowModal() {
+        console.log('Opening test workflow modal for workflow ID:', currentTestWorkflowId);
+        const modal = document.getElementById('testWorkflowModal');
+        if (modal) {
+          modal.style.zIndex = '9999';
+          modal.classList.remove('hidden');
+          document.body.style.overflow = 'hidden';
+          
+          console.log('Test workflow modal opened successfully');
+          
+          setTimeout(() => {
+            const inputField = document.getElementById('workflowInput');
+            if (inputField) {
+              inputField.focus();
+            }
+          }, 100);
+        } else {
+          console.error('Test workflow modal element not found');
+        }
+      }
+
+      function closeTestWorkflowModal() {
+        console.log('Closing test workflow modal...');
+        const modal = document.getElementById('testWorkflowModal');
+        const form = document.getElementById('testWorkflowForm');
+        const result = document.getElementById('workflowTestResult');
+        
+        if (modal) {
+          modal.classList.add('hidden');
+        }
+        if (form) {
+          form.reset();
+        }
+        if (result) {
+          result.classList.add('hidden');
+        }
+        
+        document.body.style.overflow = '';
+        currentTestWorkflowId = null;
+      }
+
+      // View Workflow Modal Functions
+      function openViewWorkflowModal() {
+        const modal = document.getElementById('viewWorkflowModal');
+        if (modal) {
+          modal.style.zIndex = '9999';
+          modal.classList.remove('hidden');
+          document.body.style.overflow = 'hidden';
+        }
+      }
+
+      function closeViewWorkflowModal() {
+        const modal = document.getElementById('viewWorkflowModal');
+        if (modal) {
+          modal.classList.add('hidden');
+        }
+        document.body.style.overflow = '';
+        currentViewWorkflowId = null;
+      }
+
+      // Edit Workflow Modal Functions
+      function openEditWorkflowModal() {
+        const modal = document.getElementById('editWorkflowModal');
+        if (modal) {
+          modal.style.zIndex = '9999';
+          modal.classList.remove('hidden');
+          document.body.style.overflow = 'hidden';
+        }
+      }
+
+      function closeEditWorkflowModal() {
+        const modal = document.getElementById('editWorkflowModal');
+        const form = document.getElementById('editWorkflowForm');
+        
+        if (modal) {
+          modal.classList.add('hidden');
+        }
+        if (form) {
+          form.reset();
+        }
+        
+        // Reset edit workflow data
+        editWorkflowNodes = [];
+        editWorkflowEdges = [];
+        document.getElementById('editWorkflowNodes').innerHTML = '<div class="add-node-btn" onclick="addEditNode()"><i class="fas fa-plus mr-2"></i> Adicionar Nó</div>';
+        document.getElementById('editWorkflowEdges').innerHTML = '<div class="add-edge-btn" onclick="addEditEdge()"><i class="fas fa-plus mr-2"></i> Adicionar Conexão</div>';
+        updateEditGraphPreview();
+        
+        document.body.style.overflow = '';
+        currentEditWorkflowId = null;
+      }
+
+      // Node and Edge management
+      function addNode() {
+        const nodeContainer = document.getElementById('workflowNodes');
+        const nodeIndex = workflowNodes.length;
+        
+        const nodeDiv = document.createElement('div');
+        nodeDiv.className = 'node-item';
+        nodeDiv.innerHTML = `
+          <div class="flex-1">
+            <div class="flex gap-3">
+              <div class="flex-1">
+                <label class="block text-xs font-medium text-gray-600 mb-1">Nome do Nó</label>
+                <input type="text" class="w-full px-3 py-2 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-emerald-500" 
+                       placeholder="Ex: inicio, processamento, fim" 
+                       onchange="updateNodeName(${nodeIndex}, this.value)">
+              </div>
+              <div class="flex-1">
+                <label class="block text-xs font-medium text-gray-600 mb-1">Agente</label>
+                <select class="w-full px-3 py-2 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-emerald-500" 
+                        onchange="updateNodeAgent(${nodeIndex}, this.value)">
+                  <option value="">Selecione um agente</option>
+                  ${availableAgents.map(agent => `<option value="${agent.id}">${agent.name}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="ml-3">
+            <i class="fas fa-trash remove-btn" onclick="removeNode(${nodeIndex})" title="Remover nó"></i>
+          </div>
+        `;
+        
+        // Add to workflowNodes array first
+        workflowNodes.push({
+          name: '',
+          agent_id: ''
+        });
+        
+        // Insert before the "Add Node" button
+        const addButton = nodeContainer.querySelector('.add-node-btn');
+        nodeContainer.insertBefore(nodeDiv, addButton);
+        
+        updateGraphPreview();
+      }
+
+      function addEdge() {
+        const edgeContainer = document.getElementById('workflowEdges');
+        const edgeIndex = workflowEdges.length;
+        
+        const edgeDiv = document.createElement('div');
+        edgeDiv.className = 'edge-item';
+        edgeDiv.innerHTML = `
+          <div class="flex-1">
+            <div class="flex gap-3">
+              <div class="flex-1">
+                <label class="block text-xs font-medium text-gray-600 mb-1">De (From)</label>
+                <select class="w-full px-3 py-2 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-emerald-500" 
+                        onchange="updateEdgeFrom(${edgeIndex}, this.value)">
+                  <option value="">Selecione o nó de origem</option>
+                  ${workflowNodes.map((node, index) => `<option value="${node.name || 'node_' + index}">${node.name || 'Nó ' + (index + 1)}</option>`).join('')}
+                </select>
+              </div>
+              <div class="flex-1">
+                <label class="block text-xs font-medium text-gray-600 mb-1">Para (To)</label>
+                <select class="w-full px-3 py-2 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-emerald-500" 
+                        onchange="updateEdgeTo(${edgeIndex}, this.value)">
+                  <option value="">Selecione o nó de destino</option>
+                  ${workflowNodes.map((node, index) => `<option value="${node.name || 'node_' + index}">${node.name || 'Nó ' + (index + 1)}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="ml-3">
+            <i class="fas fa-trash remove-btn" onclick="removeEdge(${edgeIndex})" title="Remover conexão"></i>
+          </div>
+        `;
+        
+        // Add to workflowEdges array first
+        workflowEdges.push({
+          from: '',
+          to: ''
+        });
+        
+        // Insert before the "Add Edge" button
+        const addButton = edgeContainer.querySelector('.add-edge-btn');
+        edgeContainer.insertBefore(edgeDiv, addButton);
+        
+        updateGraphPreview();
+      }
+
+      function updateNodeName(index, value) {
+        if (workflowNodes[index]) {
+          workflowNodes[index].name = value;
+          updateGraphPreview();
+          refreshEdgeSelects();
+        }
+      }
+
+      function updateNodeAgent(index, value) {
+        if (workflowNodes[index]) {
+          workflowNodes[index].agent_id = value;
+          updateGraphPreview();
+        }
+      }
+
+      function updateEdgeFrom(index, value) {
+        if (workflowEdges[index]) {
+          workflowEdges[index].from = value;
+          updateGraphPreview();
+        }
+      }
+
+      function updateEdgeTo(index, value) {
+        if (workflowEdges[index]) {
+          workflowEdges[index].to = value;
+          updateGraphPreview();
+        }
+      }
+
+      function removeNode(index) {
+        // Get the node name BEFORE removing it from the array
+        const removedNodeName = workflowNodes[index]?.name || `node_${index}`;
+        
+        workflowNodes.splice(index, 1);
+        
+        // Remove any edges that reference this node
+        workflowEdges = workflowEdges.filter(edge => 
+          edge.from !== removedNodeName && edge.to !== removedNodeName
+        );
+        
+        // Rebuild all DOM elements to fix indices
+        rebuildNodesAndEdgesDOM();
+        updateGraphPreview();
+        refreshEdgeSelects();
+      }
+
+      function removeEdge(index) {
+        workflowEdges.splice(index, 1);
+        
+        // Rebuild all DOM elements to fix indices
+        rebuildNodesAndEdgesDOM();
+        updateGraphPreview();
+      }
+
+      function refreshEdgeSelects() {
+        const edgeSelects = document.querySelectorAll('.edge-item select');
+        edgeSelects.forEach(select => {
+          const currentValue = select.value;
+          select.innerHTML = '<option value="">Selecione</option>' + 
+            workflowNodes.map((node, index) => 
+              `<option value="${node.name || 'node_' + index}">${node.name || 'Nó ' + (index + 1)}</option>`
+            ).join('');
+          select.value = currentValue;
+        });
+      }
+
+      function rebuildNodesAndEdgesDOM() {
+        // Rebuild nodes DOM only (don't modify the arrays)
+        const nodeContainer = document.getElementById('workflowNodes');
+        const nodeItems = nodeContainer.querySelectorAll('.node-item');
+        nodeItems.forEach(item => item.remove());
+        
+        workflowNodes.forEach((node, index) => {
+          const nodeDiv = document.createElement('div');
+          nodeDiv.className = 'node-item';
+          nodeDiv.innerHTML = `
+            <div class="flex-1">
+              <div class="flex gap-3">
+                <div class="flex-1">
+                  <label class="block text-xs font-medium text-gray-600 mb-1">Nome do Nó</label>
+                  <input type="text" class="w-full px-3 py-2 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-emerald-500" 
+                         placeholder="Ex: inicio, processamento, fim" 
+                         value="${node.name || ''}"
+                         onchange="updateNodeName(${index}, this.value)">
+                </div>
+                <div class="flex-1">
+                  <label class="block text-xs font-medium text-gray-600 mb-1">Agente</label>
+                  <select class="w-full px-3 py-2 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-emerald-500" 
+                          onchange="updateNodeAgent(${index}, this.value)">
+                    <option value="">Selecione um agente</option>
+                    ${availableAgents.map(agent => `<option value="${agent.id}" ${agent.id === node.agent_id ? 'selected' : ''}>${agent.name}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="ml-3">
+              <i class="fas fa-trash remove-btn" onclick="removeNode(${index})" title="Remover nó"></i>
+            </div>
+          `;
+          
+          // Insert before the "Add Node" button
+          const addButton = nodeContainer.querySelector('.add-node-btn');
+          nodeContainer.insertBefore(nodeDiv, addButton);
+        });
+        
+        // Rebuild edges DOM only (don't modify the arrays)
+        const edgeContainer = document.getElementById('workflowEdges');
+        const edgeItems = edgeContainer.querySelectorAll('.edge-item');
+        edgeItems.forEach(item => item.remove());
+        
+        workflowEdges.forEach((edge, index) => {
+          const edgeDiv = document.createElement('div');
+          edgeDiv.className = 'edge-item';
+          edgeDiv.innerHTML = `
+            <div class="flex-1">
+              <div class="flex gap-3">
+                <div class="flex-1">
+                  <label class="block text-xs font-medium text-gray-600 mb-1">De (From)</label>
+                  <select class="w-full px-3 py-2 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-emerald-500" 
+                          onchange="updateEdgeFrom(${index}, this.value)">
+                    <option value="">Selecione o nó de origem</option>
+                    ${workflowNodes.map((node, nodeIndex) => {
+                      const nodeName = node.name || 'node_' + nodeIndex;
+                      const nodeDisplayName = node.name || 'Nó ' + (nodeIndex + 1);
+                      return `<option value="${nodeName}" ${nodeName === edge.from ? 'selected' : ''}>${nodeDisplayName}</option>`;
+                    }).join('')}
+                  </select>
+                </div>
+                <div class="flex-1">
+                  <label class="block text-xs font-medium text-gray-600 mb-1">Para (To)</label>
+                  <select class="w-full px-3 py-2 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-emerald-500" 
+                          onchange="updateEdgeTo(${index}, this.value)">
+                    <option value="">Selecione o nó de destino</option>
+                    ${workflowNodes.map((node, nodeIndex) => {
+                      const nodeName = node.name || 'node_' + nodeIndex;
+                      const nodeDisplayName = node.name || 'Nó ' + (nodeIndex + 1);
+                      return `<option value="${nodeName}" ${nodeName === edge.to ? 'selected' : ''}>${nodeDisplayName}</option>`;
+                    }).join('')}
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="ml-3">
+              <i class="fas fa-trash remove-btn" onclick="removeEdge(${index})" title="Remover conexão"></i>
+            </div>
+          `;
+          
+          // Insert before the "Add Edge" button
+          const addButton = edgeContainer.querySelector('.add-edge-btn');
+          edgeContainer.insertBefore(edgeDiv, addButton);
+        });
+      }
+
+      function updateGraphPreview() {
+        const preview = document.getElementById('graphPreview');
+        const graphDefinition = {
+          nodes: workflowNodes.filter(node => node.name || node.agent_id),
+          edges: workflowEdges.filter(edge => edge.from && edge.to)
+        };
+        
+        preview.textContent = JSON.stringify(graphDefinition, null, 2);
+      }
+
+      // Create workflow
+      document.getElementById('createWorkflowForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const nameInput = document.getElementById('workflowName');
+        const descriptionInput = document.getElementById('workflowDescription');
+        
+        // Basic validation
+        if (!nameInput.value.trim()) {
+          alert('Nome do workflow é obrigatório');
+          nameInput.focus();
+          return;
+        }
+        
+        // Sync arrays with DOM to prevent phantom elements
+        syncCreateArraysWithDOM();
+        
+        // Clean arrays before validation
+        const { cleanNodes: cleanCreateNodes, cleanEdges: cleanCreateEdges } = cleanWorkflowArrays(workflowNodes, workflowEdges);
+        
+        if (cleanCreateNodes.length === 0) {
+          alert('Adicione pelo menos um nó ao workflow');
+          return;
+        }
+        
+        // Validate nodes have names and agents
+        const invalidNodes = cleanCreateNodes.filter(node => !node.name?.trim() || !node.agent_id);
+        if (invalidNodes.length > 0) {
+          alert('Todos os nós devem ter nome e agente definidos');
+          console.log('Invalid nodes found:', invalidNodes);
+          console.log('All clean nodes:', cleanCreateNodes);
+          return;
+        }
+        
+        const data = {
+          name: nameInput.value.trim(),
+          description: descriptionInput.value.trim() || null,
+          graph_definition: {
+            nodes: cleanCreateNodes,
+            edges: cleanCreateEdges
+          }
+        };
+        
+        const submitButton = document.querySelector('#createWorkflowForm button[type="submit"]');
+        const originalText = submitButton.innerHTML;
+
+        try {
+          // Show loading state
+          submitButton.disabled = true;
+          submitButton.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Criando...';
+          
+          console.log('Creating workflow with data:', data);
+          
+          const response = await fetch(`${API_BASE_URL}/workflows/`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+          });
+
+          if (response.ok) {
+            const newWorkflow = await response.json();
+            console.log('Workflow created:', newWorkflow);
+            
+            closeCreateWorkflowModal();
+            loadWorkflows();
+            alert('Workflow criado com sucesso!');
+          } else {
+            const errorData = await response.json();
+            console.error('Error creating workflow:', errorData);
+            alert('Erro ao criar workflow: ' + (errorData.detail || 'Erro desconhecido'));
+          }
+        } catch (error) {
+          console.error('Erro:', error);
+          alert('Erro ao criar workflow: ' + error.message);
+        } finally {
+          // Restore button state
+          submitButton.disabled = false;
+          submitButton.innerHTML = originalText;
+        }
+      });
+
+      // Test workflow
+      function testWorkflow(workflowId) {
+        console.log('Test workflow function called with ID:', workflowId);
+        if (!workflowId) {
+          console.error('Workflow ID is required to test workflow');
+          alert('Erro: ID do workflow não fornecido');
+          return;
+        }
+        
+        currentTestWorkflowId = workflowId;
+        console.log('Current test workflow ID set to:', currentTestWorkflowId);
+        openTestWorkflowModal();
+      }
+
+      // Test workflow form
+      document.getElementById('testWorkflowForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        if (!currentTestWorkflowId) {
+          alert('Nenhum workflow selecionado para teste');
+          return;
+        }
+
+        const input = document.getElementById('workflowInput').value.trim();
+        if (!input) {
+          alert('Por favor, digite um input para o workflow');
+          return;
+        }
+        
+        const button = document.querySelector('#testWorkflowForm button[type="submit"]');
+        const originalButtonText = button.innerHTML;
+        
+        try {
+          // Show loading state
+          button.disabled = true;
+          button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Executando...';
+          
+          console.log('Executing workflow:', currentTestWorkflowId, 'with input:', input);
+          
+          // Convert input text to proper format for API
+          let inputData;
+          try {
+            // Try to parse as JSON first
+            inputData = JSON.parse(input);
+          } catch (e) {
+            // If not JSON, wrap in a standard format
+            inputData = { message: input };
+          }
+          
+          const response = await fetch(`${API_BASE_URL}/workflow-execution/execute`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              workflow_id: currentTestWorkflowId,
+              input_data: inputData
+            })
+          });
+
+          if (!response.ok) {
+            const errorData = await response.json().catch(() => ({}));
+            throw new Error(`HTTP ${response.status}: ${errorData.detail || response.statusText}`);
+          }
+
+          const result = await response.json();
+          console.log('Execution result:', result);
+          
+          // Show result
+          const resultText = result.error ? 
+            `Erro: ${result.error}` : 
+            (typeof result.result === 'object' ? JSON.stringify(result.result, null, 2) : result.result || 'Execução concluída');
+            
+          document.getElementById('workflowResponse').textContent = resultText;
+          document.getElementById('workflowExecutionTime').textContent = `Tempo: N/A`; // API doesn't return execution time yet
+          document.getElementById('workflowNodesExecuted').textContent = `Nós: N/A`; // API doesn't return nodes executed yet
+          document.getElementById('workflowExecutionStatus').textContent = `Status: ${result.status || 'unknown'}`;
+          
+          // Show the result section
+          document.getElementById('workflowTestResult').classList.remove('hidden');
+          
+        } catch (error) {
+          console.error('Erro ao executar workflow:', error);
+          
+          // Show error in result section
+          document.getElementById('workflowResponse').textContent = 'Erro: ' + error.message;
+          document.getElementById('workflowExecutionTime').textContent = 'Tempo: N/A';
+          document.getElementById('workflowNodesExecuted').textContent = 'Nós: N/A';
+          document.getElementById('workflowExecutionStatus').textContent = 'Status: Erro';
+          document.getElementById('workflowTestResult').classList.remove('hidden');
+          
+        } finally {
+          // Restore button state
+          button.disabled = false;
+          button.innerHTML = originalButtonText;
+        }
+      });
+
+      // View workflow
+      async function viewWorkflow(workflowId) {
+        try {
+          currentViewWorkflowId = workflowId;
+          const response = await fetch(`${API_BASE_URL}/workflows/${workflowId}`);
+          const workflow = await response.json();
+          
+          // Populate view modal with workflow data
+          document.getElementById('viewWorkflowName').textContent = workflow.name;
+          document.getElementById('viewWorkflowDescription').textContent = workflow.description || 'Sem descrição';
+          
+          // Display nodes
+          const nodesContainer = document.getElementById('viewWorkflowNodes');
+          nodesContainer.innerHTML = '';
+          if (workflow.graph_definition?.nodes?.length > 0) {
+            workflow.graph_definition.nodes.forEach((node, index) => {
+              const agentName = availableAgents.find(agent => agent.id === node.agent_id)?.name || 'Agente não encontrado';
+              const nodeDiv = document.createElement('div');
+              nodeDiv.className = 'p-3 bg-blue-50 rounded-lg border border-blue-200';
+              nodeDiv.innerHTML = `
+                <div class="flex justify-between items-center">
+                  <div>
+                    <span class="font-medium text-blue-800">${node.name || `Nó ${index + 1}`}</span>
+                  </div>
+                  <div class="text-sm text-blue-600">
+                    <i class="fas fa-robot mr-1"></i>${agentName}
+                  </div>
+                </div>
+              `;
+              nodesContainer.appendChild(nodeDiv);
+            });
+          } else {
+            nodesContainer.innerHTML = '<div class="text-gray-500 text-sm">Nenhum nó configurado</div>';
+          }
+
+          // Display edges
+          const edgesContainer = document.getElementById('viewWorkflowEdges');
+          edgesContainer.innerHTML = '';
+          if (workflow.graph_definition?.edges?.length > 0) {
+            workflow.graph_definition.edges.forEach(edge => {
+              const edgeDiv = document.createElement('div');
+              edgeDiv.className = 'p-3 bg-green-50 rounded-lg border border-green-200';
+              edgeDiv.innerHTML = `
+                <div class="flex items-center justify-center">
+                  <span class="font-medium text-green-800">${edge.from}</span>
+                  <i class="fas fa-arrow-right mx-3 text-green-600"></i>
+                  <span class="font-medium text-green-800">${edge.to}</span>
+                </div>
+              `;
+              edgesContainer.appendChild(edgeDiv);
+            });
+          } else {
+            edgesContainer.innerHTML = '<div class="text-gray-500 text-sm">Nenhuma conexão configurada</div>';
+          }
+          
+          // Display graph definition
+          document.getElementById('viewWorkflowGraph').textContent = JSON.stringify(workflow.graph_definition, null, 2);
+          
+          // Display created date
+          const createdDate = new Date(workflow.created_at).toLocaleString('pt-BR');
+          document.getElementById('viewWorkflowCreatedAt').textContent = createdDate;
+          
+          // Open the modal
+          openViewWorkflowModal();
+          
+        } catch (error) {
+            console.error('Error fetching workflow:', error);
+            alert('Erro ao carregar detalhes do workflow');
+        }
+      }
+
+      // Functions called from view modal buttons
+      function editWorkflowFromView() {
+        closeViewWorkflowModal();
+        if (currentViewWorkflowId) {
+          editWorkflow(currentViewWorkflowId);
+        }
+      }
+
+      function testWorkflowFromView() {
+        closeViewWorkflowModal();
+        if (currentViewWorkflowId) {
+          testWorkflow(currentViewWorkflowId);
+        }
+      }
+
+      // Edit workflow
+      async function editWorkflow(workflowId) {
+        try {
+          currentEditWorkflowId = workflowId;
+          const response = await fetch(`${API_BASE_URL}/workflows/${workflowId}`);
+          const workflow = await response.json();
+          
+          // Populate edit modal with workflow data
+          document.getElementById('editWorkflowName').value = workflow.name;
+          document.getElementById('editWorkflowDescription').value = workflow.description || '';
+          
+          // Reset edit data
+          editWorkflowNodes = [];
+          editWorkflowEdges = [];
+          
+          // Load nodes - clear DOM first, then set data and rebuild
+          document.getElementById('editWorkflowNodes').innerHTML = '<div class="add-node-btn" onclick="addEditNode()"><i class="fas fa-plus mr-2"></i> Adicionar Nó</div>';
+          
+          if (workflow.graph_definition?.nodes?.length > 0) {
+            editWorkflowNodes = [...workflow.graph_definition.nodes];
+            rebuildEditNodesAndEdgesDOM();
+          }
+          
+          // Load edges - clear DOM first, then set data (rebuild will be called above)
+          document.getElementById('editWorkflowEdges').innerHTML = '<div class="add-edge-btn" onclick="addEditEdge()"><i class="fas fa-plus mr-2"></i> Adicionar Conexão</div>';
+          
+          if (workflow.graph_definition?.edges?.length > 0) {
+            editWorkflowEdges = [...workflow.graph_definition.edges];
+            // Rebuild will be called again to include edges
+            rebuildEditNodesAndEdgesDOM();
+          }
+          
+          updateEditGraphPreview();
+          openEditWorkflowModal();
+          
+        } catch (error) {
+          console.error('Error fetching workflow for edit:', error);
+          alert('Erro ao carregar workflow para edição');
+        }
+      }
+
+      // Edit Node and Edge management functions
+      function addEditNode() {
+        const nodeContainer = document.getElementById('editWorkflowNodes');
+        const nodeIndex = editWorkflowNodes.length;
+        
+        // Add to editWorkflowNodes array first
+        editWorkflowNodes.push({
+          name: '',
+          agent_id: ''
+        });
+        
+        const nodeDiv = document.createElement('div');
+        nodeDiv.className = 'node-item';
+        nodeDiv.innerHTML = `
+          <div class="flex-1">
+            <div class="flex gap-3">
+              <div class="flex-1">
+                <label class="block text-xs font-medium text-gray-600 mb-1">Nome do Nó</label>
+                <input type="text" class="w-full px-3 py-2 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-amber-500" 
+                       placeholder="Ex: inicio, processamento, fim" 
+                       onchange="updateEditNodeName(${nodeIndex}, this.value)">
+              </div>
+              <div class="flex-1">
+                <label class="block text-xs font-medium text-gray-600 mb-1">Agente</label>
+                <select class="w-full px-3 py-2 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-amber-500" 
+                        onchange="updateEditNodeAgent(${nodeIndex}, this.value)">
+                  <option value="">Selecione um agente</option>
+                  ${availableAgents.map(agent => `<option value="${agent.id}">${agent.name}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="ml-3">
+            <i class="fas fa-trash remove-btn" onclick="removeEditNode(${nodeIndex})" title="Remover nó"></i>
+          </div>
+        `;
+        
+        // Insert before the "Add Node" button
+        const addButton = nodeContainer.querySelector('.add-node-btn');
+        nodeContainer.insertBefore(nodeDiv, addButton);
+        
+        updateEditGraphPreview();
+      }
+
+      function addEditEdge() {
+        const edgeContainer = document.getElementById('editWorkflowEdges');
+        const edgeIndex = editWorkflowEdges.length;
+        
+        // Add to editWorkflowEdges array first
+        editWorkflowEdges.push({
+          from: '',
+          to: ''
+        });
+        
+        const edgeDiv = document.createElement('div');
+        edgeDiv.className = 'edge-item';
+        edgeDiv.innerHTML = `
+          <div class="flex-1">
+            <div class="flex gap-3">
+              <div class="flex-1">
+                <label class="block text-xs font-medium text-gray-600 mb-1">De (From)</label>
+                <select class="w-full px-3 py-2 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-amber-500" 
+                        onchange="updateEditEdgeFrom(${edgeIndex}, this.value)">
+                  <option value="">Selecione o nó de origem</option>
+                  ${editWorkflowNodes.map((node, index) => `<option value="${node.name || 'node_' + index}">${node.name || 'Nó ' + (index + 1)}</option>`).join('')}
+                </select>
+              </div>
+              <div class="flex-1">
+                <label class="block text-xs font-medium text-gray-600 mb-1">Para (To)</label>
+                <select class="w-full px-3 py-2 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-amber-500" 
+                        onchange="updateEditEdgeTo(${edgeIndex}, this.value)">
+                  <option value="">Selecione o nó de destino</option>
+                  ${editWorkflowNodes.map((node, index) => `<option value="${node.name || 'node_' + index}">${node.name || 'Nó ' + (index + 1)}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="ml-3">
+            <i class="fas fa-trash remove-btn" onclick="removeEditEdge(${edgeIndex})" title="Remover conexão"></i>
+          </div>
+        `;
+        
+        // Insert before the "Add Edge" button
+        const addButton = edgeContainer.querySelector('.add-edge-btn');
+        edgeContainer.insertBefore(edgeDiv, addButton);
+        
+        updateEditGraphPreview();
+      }
+
+      // Update functions for edit mode
+      function updateEditNodeName(index, value) {
+        if (editWorkflowNodes[index]) {
+          editWorkflowNodes[index].name = value;
+          updateEditGraphPreview();
+          refreshEditEdgeSelects();
+        }
+      }
+
+      function updateEditNodeAgent(index, value) {
+        if (editWorkflowNodes[index]) {
+          editWorkflowNodes[index].agent_id = value;
+          updateEditGraphPreview();
+        }
+      }
+
+      function updateEditEdgeFrom(index, value) {
+        if (editWorkflowEdges[index]) {
+          editWorkflowEdges[index].from = value;
+          updateEditGraphPreview();
+        }
+      }
+
+      function updateEditEdgeTo(index, value) {
+        if (editWorkflowEdges[index]) {
+          editWorkflowEdges[index].to = value;
+          updateEditGraphPreview();
+        }
+      }
+
+      function removeEditNode(index) {
+        // Get the node name BEFORE removing it from the array
+        const removedNodeName = editWorkflowNodes[index]?.name || `node_${index}`;
+        
+        editWorkflowNodes.splice(index, 1);
+        
+        // Remove any edges that reference this node
+        editWorkflowEdges = editWorkflowEdges.filter(edge => 
+          edge.from !== removedNodeName && edge.to !== removedNodeName
+        );
+        
+        // Rebuild all DOM elements to fix indices
+        rebuildEditNodesAndEdgesDOM();
+        updateEditGraphPreview();
+        refreshEditEdgeSelects();
+      }
+
+      function removeEditEdge(index) {
+        editWorkflowEdges.splice(index, 1);
+        
+        // Rebuild all DOM elements to fix indices
+        rebuildEditNodesAndEdgesDOM();
+        updateEditGraphPreview();
+      }
+
+      function refreshEditEdgeSelects() {
+        const edgeSelects = document.querySelectorAll('#editWorkflowEdges .edge-item select');
+        edgeSelects.forEach(select => {
+          const currentValue = select.value;
+          select.innerHTML = '<option value="">Selecione</option>' + 
+            editWorkflowNodes.map((node, index) => 
+              `<option value="${node.name || 'node_' + index}">${node.name || 'Nó ' + (index + 1)}</option>`
+            ).join('');
+          select.value = currentValue;
+        });
+      }
+
+      function rebuildEditNodesAndEdgesDOM() {
+        // Rebuild nodes DOM only (don't modify the arrays)
+        const nodeContainer = document.getElementById('editWorkflowNodes');
+        const nodeItems = nodeContainer.querySelectorAll('.node-item');
+        nodeItems.forEach(item => item.remove());
+        
+        editWorkflowNodes.forEach((node, index) => {
+          const nodeDiv = document.createElement('div');
+          nodeDiv.className = 'node-item';
+          nodeDiv.innerHTML = `
+            <div class="flex-1">
+              <div class="flex gap-3">
+                <div class="flex-1">
+                  <label class="block text-xs font-medium text-gray-600 mb-1">Nome do Nó</label>
+                  <input type="text" class="w-full px-3 py-2 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-amber-500" 
+                         placeholder="Ex: inicio, processamento, fim" 
+                         value="${node.name || ''}"
+                         onchange="updateEditNodeName(${index}, this.value)">
+                </div>
+                <div class="flex-1">
+                  <label class="block text-xs font-medium text-gray-600 mb-1">Agente</label>
+                  <select class="w-full px-3 py-2 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-amber-500" 
+                          onchange="updateEditNodeAgent(${index}, this.value)">
+                    <option value="">Selecione um agente</option>
+                    ${availableAgents.map(agent => `<option value="${agent.id}" ${agent.id === node.agent_id ? 'selected' : ''}>${agent.name}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="ml-3">
+              <i class="fas fa-trash remove-btn" onclick="removeEditNode(${index})" title="Remover nó"></i>
+            </div>
+          `;
+          
+          // Insert before the "Add Node" button
+          const addButton = nodeContainer.querySelector('.add-node-btn');
+          nodeContainer.insertBefore(nodeDiv, addButton);
+        });
+        
+        // Rebuild edges DOM only (don't modify the arrays)
+        const edgeContainer = document.getElementById('editWorkflowEdges');
+        const edgeItems = edgeContainer.querySelectorAll('.edge-item');
+        edgeItems.forEach(item => item.remove());
+        
+        editWorkflowEdges.forEach((edge, index) => {
+          const edgeDiv = document.createElement('div');
+          edgeDiv.className = 'edge-item';
+          edgeDiv.innerHTML = `
+            <div class="flex-1">
+              <div class="flex gap-3">
+                <div class="flex-1">
+                  <label class="block text-xs font-medium text-gray-600 mb-1">De (From)</label>
+                  <select class="w-full px-3 py-2 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-amber-500" 
+                          onchange="updateEditEdgeFrom(${index}, this.value)">
+                    <option value="">Selecione o nó de origem</option>
+                    ${editWorkflowNodes.map((node, nodeIndex) => {
+                      const nodeName = node.name || 'node_' + nodeIndex;
+                      const nodeDisplayName = node.name || 'Nó ' + (nodeIndex + 1);
+                      return `<option value="${nodeName}" ${nodeName === edge.from ? 'selected' : ''}>${nodeDisplayName}</option>`;
+                    }).join('')}
+                  </select>
+                </div>
+                <div class="flex-1">
+                  <label class="block text-xs font-medium text-gray-600 mb-1">Para (To)</label>
+                  <select class="w-full px-3 py-2 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-amber-500" 
+                          onchange="updateEditEdgeTo(${index}, this.value)">
+                    <option value="">Selecione o nó de destino</option>
+                    ${editWorkflowNodes.map((node, nodeIndex) => {
+                      const nodeName = node.name || 'node_' + nodeIndex;
+                      const nodeDisplayName = node.name || 'Nó ' + (nodeIndex + 1);
+                      return `<option value="${nodeName}" ${nodeName === edge.to ? 'selected' : ''}>${nodeDisplayName}</option>`;
+                    }).join('')}
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="ml-3">
+              <i class="fas fa-trash remove-btn" onclick="removeEditEdge(${index})" title="Remover conexão"></i>
+            </div>
+          `;
+          
+          // Insert before the "Add Edge" button
+          const addButton = edgeContainer.querySelector('.add-edge-btn');
+          edgeContainer.insertBefore(edgeDiv, addButton);
+        });
+      }
+
+      function updateEditGraphPreview() {
+        const preview = document.getElementById('editGraphPreview');
+        const graphDefinition = {
+          nodes: editWorkflowNodes.filter(node => node.name || node.agent_id),
+          edges: editWorkflowEdges.filter(edge => edge.from && edge.to)
+        };
+        
+        preview.textContent = JSON.stringify(graphDefinition, null, 2);
+      }
+
+      // Delete workflow
+      async function deleteWorkflow(workflowId) {
+        if (confirm('Tem certeza que deseja excluir este workflow?')) {
+          try {
+            const response = await fetch(`${API_BASE_URL}/workflows/${workflowId}`, {
+              method: 'DELETE'
+            });
+
+            if (response.ok) {
+              loadWorkflows();
+              alert('Workflow excluído com sucesso!');
+            } else {
+              const error = await response.text();
+              alert('Erro ao excluir workflow: ' + error);
+            }
+          } catch (error) {
+            console.error('Erro:', error);
+            alert('Erro ao excluir workflow: ' + error.message);
+          }
+        }
+      }
+
+      // Clean empty elements from arrays
+      function cleanWorkflowArrays(nodes, edges) {
+        // Filter out empty/invalid nodes
+        const cleanNodes = nodes.filter(node => 
+          node && (node.name?.trim() || node.agent_id)
+        );
+        
+        // Filter out empty/invalid edges
+        const cleanEdges = edges.filter(edge => 
+          edge && edge.from && edge.to
+        );
+        
+        return { cleanNodes, cleanEdges };
+      }
+
+      // Synchronize arrays with DOM elements to prevent phantom elements
+      function syncEditArraysWithDOM() {
+        const nodeElements = document.querySelectorAll('#editWorkflowNodes .node-item');
+        const edgeElements = document.querySelectorAll('#editWorkflowEdges .edge-item');
+        
+        // Rebuild editWorkflowNodes based on actual DOM elements
+        const syncedNodes = [];
+        nodeElements.forEach((element, index) => {
+          const nameInput = element.querySelector('input[type="text"]');
+          const agentSelect = element.querySelector('select');
+          
+          syncedNodes.push({
+            name: nameInput?.value || '',
+            agent_id: agentSelect?.value || ''
+          });
+        });
+        
+        // Rebuild editWorkflowEdges based on actual DOM elements  
+        const syncedEdges = [];
+        edgeElements.forEach((element, index) => {
+          const selects = element.querySelectorAll('select');
+          const fromSelect = selects[0];
+          const toSelect = selects[1];
+          
+          syncedEdges.push({
+            from: fromSelect?.value || '',
+            to: toSelect?.value || ''
+          });
+        });
+        
+        // Update the arrays
+        editWorkflowNodes.length = 0;
+        editWorkflowNodes.push(...syncedNodes);
+        
+        editWorkflowEdges.length = 0;
+        editWorkflowEdges.push(...syncedEdges);
+        
+        console.log('Synced edit arrays with DOM:', { nodes: editWorkflowNodes, edges: editWorkflowEdges });
+      }
+
+      // Synchronize create arrays with DOM elements to prevent phantom elements
+      function syncCreateArraysWithDOM() {
+        const nodeElements = document.querySelectorAll('#workflowNodes .node-item');
+        const edgeElements = document.querySelectorAll('#workflowEdges .edge-item');
+        
+        // Rebuild workflowNodes based on actual DOM elements
+        const syncedNodes = [];
+        nodeElements.forEach((element, index) => {
+          const nameInput = element.querySelector('input[type="text"]');
+          const agentSelect = element.querySelector('select');
+          
+          syncedNodes.push({
+            name: nameInput?.value || '',
+            agent_id: agentSelect?.value || ''
+          });
+        });
+        
+        // Rebuild workflowEdges based on actual DOM elements  
+        const syncedEdges = [];
+        edgeElements.forEach((element, index) => {
+          const selects = element.querySelectorAll('select');
+          const fromSelect = selects[0];
+          const toSelect = selects[1];
+          
+          syncedEdges.push({
+            from: fromSelect?.value || '',
+            to: toSelect?.value || ''
+          });
+        });
+        
+        // Update the arrays
+        workflowNodes.length = 0;
+        workflowNodes.push(...syncedNodes);
+        
+        workflowEdges.length = 0;
+        workflowEdges.push(...syncedEdges);
+        
+        console.log('Synced create arrays with DOM:', { nodes: workflowNodes, edges: workflowEdges });
+      }
+
+      // Edit workflow form
+      document.getElementById('editWorkflowForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        if (!currentEditWorkflowId) {
+          alert('Nenhum workflow selecionado para edição');
+          return;
+        }
+        
+        const nameInput = document.getElementById('editWorkflowName');
+        const descriptionInput = document.getElementById('editWorkflowDescription');
+        
+        // Basic validation
+        if (!nameInput.value.trim()) {
+          alert('Nome do workflow é obrigatório');
+          nameInput.focus();
+          return;
+        }
+        
+        // Sync arrays with DOM to prevent phantom elements
+        syncEditArraysWithDOM();
+        
+        // Clean arrays before validation
+        const { cleanNodes, cleanEdges } = cleanWorkflowArrays(editWorkflowNodes, editWorkflowEdges);
+        
+        if (cleanNodes.length === 0) {
+          alert('Adicione pelo menos um nó ao workflow');
+          return;
+        }
+        
+        // Validate nodes have names and agents
+        const invalidNodes = cleanNodes.filter(node => !node.name?.trim() || !node.agent_id);
+        if (invalidNodes.length > 0) {
+          alert('Todos os nós devem ter nome e agente definidos');
+          console.log('Invalid nodes found:', invalidNodes);
+          console.log('All clean nodes:', cleanNodes);
+          return;
+        }
+        
+        const data = {
+          name: nameInput.value.trim(),
+          description: descriptionInput.value.trim() || null,
+          graph_definition: {
+            nodes: cleanNodes,
+            edges: cleanEdges
+          }
+        };
+        
+        const submitButton = document.querySelector('#editWorkflowForm button[type="submit"]');
+        const originalText = submitButton.innerHTML;
+
+        try {
+          // Show loading state
+          submitButton.disabled = true;
+          submitButton.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Salvando...';
+          
+          console.log('Updating workflow with data:', data);
+          
+          const response = await fetch(`${API_BASE_URL}/workflows/${currentEditWorkflowId}`, {
+            method: 'PUT',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+          });
+
+          if (response.ok) {
+            const updatedWorkflow = await response.json();
+            console.log('Workflow updated:', updatedWorkflow);
+            
+            closeEditWorkflowModal();
+            loadWorkflows();
+            alert('Workflow atualizado com sucesso!');
+          } else {
+            const errorData = await response.json();
+            console.error('Error updating workflow:', errorData);
+            alert('Erro ao atualizar workflow: ' + (errorData.detail || 'Erro desconhecido'));
+          }
+        } catch (error) {
+          console.error('Erro:', error);
+          alert('Erro ao atualizar workflow: ' + error.message);
+        } finally {
+          // Restore button state
+          submitButton.disabled = false;
+          submitButton.innerHTML = originalText;
+        }
+      });
+
+      // Search functionality
+      document.querySelector('input[placeholder="Buscar workflows..."]').addEventListener('input', function(e) {
+        const searchTerm = e.target.value.toLowerCase();
+        const rows = document.querySelectorAll('#workflows-table-body tr');
+        
+        rows.forEach(row => {
+          const workflowName = row.querySelector('h6')?.textContent.toLowerCase() || '';
+          const workflowDescription = row.querySelector('p')?.textContent.toLowerCase() || '';
+          
+          const matches = workflowName.includes(searchTerm) || 
+                         workflowDescription.includes(searchTerm);
+          
+          row.style.display = matches ? '' : 'none';
+        });
+      });
+
+    </script>
+  </body>
+</html>
